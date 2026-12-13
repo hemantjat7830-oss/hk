@@ -1,0 +1,3759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hanuman Dhaba &#8226; Jai Bajrang Bali &#8226; Real-Time Ordering &amp; Kitchen OMS</title>
+  <style>
+    /* ===================================================================== */
+    /* 1. INDIAN TRADITIONAL & HANUMAN JI DESIGN TOKENS (100% SELF-CONTAINED)*/
+    /* ===================================================================== */
+    :root {
+      --dhaba-wood: #2A1208;
+      --dhaba-mahogany: #3D1B0C;
+      --dhaba-saffron: #EA580C;
+      --dhaba-saffron-dark: #C2410C;
+      --dhaba-marigold: #F59E0B;
+      --dhaba-gold: #FDE68A;
+      --dhaba-cream: #FFFBEB;
+      --dhaba-parchment: #FEF3C7;
+      --dhaba-terracotta: #9A3412;
+      --dhaba-emerald: #15803D;
+      --dhaba-emerald-bg: #ECFDF5;
+      --dhaba-red: #B91C1C;
+      --dhaba-ink: #291D16;
+      --dhaba-muted: #6B5344;
+      --dhaba-border: #FCD34D;
+      --shadow-sm: 0 2px 8px rgba(42, 18, 8, 0.08);
+      --shadow-md: 0 8px 24px rgba(42, 18, 8, 0.12);
+      --shadow-lg: 0 16px 36px rgba(42, 18, 8, 0.22);
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 22px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--dhaba-cream);
+      background-image:
+        radial-gradient(circle at 10% 15%, rgba(245, 158, 11, 0.14) 0%, transparent 32%),
+        radial-gradient(circle at 90% 85%, rgba(234, 88, 12, 0.12) 0%, transparent 36%);
+      color: var(--dhaba-ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: Georgia, Cambria, "Times New Roman", Times, serif;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    /* Traditional Marigold & Mango Leaf Toran Arch Border */
+    .toran-border {
+      height: 12px;
+      width: 100%;
+      background-image: repeating-linear-gradient(
+        90deg,
+        #EA580C 0px,
+        #EA580C 16px,
+        #F59E0B 16px,
+        #F59E0B 32px,
+        #15803D 32px,
+        #15803D 40px,
+        #DC2626 40px,
+        #DC2626 56px
+      );
+      clip-path: polygon(
+        0% 0%, 100% 0%, 100% 55%,
+        97% 100%, 94% 55%, 91% 100%, 88% 55%, 85% 100%, 82% 55%, 79% 100%,
+        76% 55%, 73% 100%, 70% 55%, 67% 100%, 64% 55%, 61% 100%, 58% 55%,
+        55% 100%, 52% 55%, 49% 100%, 46% 55%, 43% 100%, 40% 55%, 37% 100%,
+        34% 55%, 31% 100%, 28% 55%, 25% 100%, 22% 55%, 19% 100%, 16% 55%,
+        13% 100%, 10% 55%, 7% 100%, 4% 55%, 1% 100%, 0% 55%
+      );
+    }
+
+    @keyframes slowSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .mandala-spin {
+      animation: slowSpin 38s linear infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(220, 38, 38, 0); }
+    }
+    .live-pulse {
+      animation: pulseGlow 2s infinite;
+    }
+
+    /* ===================================================================== */
+    /* 2. HEADER, TICKER & LAYOUT CONTAINERS                                 */
+    /* ===================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: linear-gradient(135deg, var(--dhaba-wood) 0%, #3E180A 100%);
+      color: #FFFBEB;
+      box-shadow: var(--shadow-lg);
+      border-bottom: 2px solid var(--dhaba-marigold);
+    }
+
+    .app-header.staff-mode-header {
+      background: linear-gradient(135deg, #1E110A 0%, #431407 100%);
+      border-bottom-color: #F97316;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .emblem-wrap {
+      position: relative;
+      width: 54px;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .emblem-halo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      color: rgba(251, 191, 36, 0.42);
+    }
+
+    .emblem-core {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #F97316, #F59E0B, #B91C1C);
+      padding: 2px;
+      box-shadow: 0 4px 14px rgba(234, 88, 12, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .emblem-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      background: var(--dhaba-wood);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-size: clamp(1.2rem, 2.5vw, 1.7rem);
+      font-weight: 800;
+      color: #FCD34D;
+      letter-spacing: 0.04em;
+      line-height: 1.1;
+    }
+
+    .sacred-tag {
+      padding: 2px 8px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: var(--dhaba-saffron);
+      color: #FFFFFF;
+      border-radius: 999px;
+      border: 1px solid rgba(253, 230, 138, 0.6);
+    }
+
+    .brand-subtitle {
+      font-size: 12px;
+      color: rgba(254, 243, 199, 0.9);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-left: auto;
+      flex-wrap: wrap;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #A7F3D0;
+      background: rgba(6, 78, 59, 0.85);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      padding: 6px 11px;
+      border-radius: 999px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #34D399;
+    }
+
+    .customer-table-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--dhaba-mahogany);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      color: #FDE68A;
+      padding: 7px 14px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .owner-badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(245, 158, 11, 0.2);
+      border: 1px solid #FBBF24;
+      color: #FDE68A;
+      padding: 6px 12px;
+      border-radius: var(--radius-md);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .count-pill {
+      background: #DC2626;
+      color: #FFFFFF;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    /* Ticker Bar */
+    .ticker-bar {
+      background: var(--dhaba-parchment);
+      border-bottom: 1px solid #FCD34D;
+      padding: 6px 0;
+      font-size: 12px;
+    }
+
+    .ticker-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .ticker-label {
+      font-weight: 800;
+      color: var(--dhaba-terracotta);
+      white-space: nowrap;
+    }
+
+    .ticker-text {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--dhaba-ink);
+      font-weight: 500;
+    }
+
+    .rating-badge {
+      white-space: nowrap;
+      font-weight: 800;
+      color: var(--dhaba-wood);
+      background: #FDE68A;
+      padding: 2px 10px;
+      border-radius: 999px;
+      border: 1px solid #F59E0B;
+    }
+
+    /* ===================================================================== */
+    /* 3. BUTTONS, INPUTS & BADGES                                           */
+    /* ===================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 13px;
+      transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-saffron {
+      background: linear-gradient(135deg, #EA580C 0%, #D97706 100%);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.28);
+    }
+    .btn-saffron:hover {
+      background: linear-gradient(135deg, #C2410C 0%, #B45309 100%);
+    }
+
+    .btn-marigold {
+      background: linear-gradient(135deg, #F59E0B 0%, #FBBF24 100%);
+      color: var(--dhaba-wood);
+      font-weight: 800;
+      box-shadow: 0 3px 10px rgba(245, 158, 11, 0.25);
+    }
+    .btn-marigold:hover {
+      background: linear-gradient(135deg, #D97706 0%, #F59E0B 100%);
+    }
+
+    .btn-wood {
+      background: var(--dhaba-wood);
+      color: #FDE68A;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+    .btn-wood:hover {
+      background: #431C0B;
+    }
+
+    .btn-outline {
+      background: #FFFFFF;
+      color: var(--dhaba-wood);
+      border: 1px solid #F59E0B;
+    }
+    .btn-outline:hover {
+      background: var(--dhaba-parchment);
+    }
+
+    .btn-danger {
+      background: #B91C1C;
+      color: #FFFFFF;
+      border: 1px solid rgba(254, 202, 202, 0.4);
+    }
+    .btn-danger:hover {
+      background: #991B1B;
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 12px;
+      border-radius: 10px;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: var(--radius-md);
+      background: var(--dhaba-cream);
+      border: 1.5px solid #FCD34D;
+      color: var(--dhaba-ink);
+      font-size: 13px;
+      outline: none;
+    }
+    .input-field:focus {
+      border-color: var(--dhaba-saffron);
+      box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.16);
+      background: #FFFFFF;
+    }
+
+    /* ===================================================================== */
+    /* 4. CUSTOMER VIEW STYLES                                               */
+    /* ===================================================================== */
+    .main-wrap {
+      flex: 1;
+      padding: 20px 0 40px;
+    }
+
+    .hero-banner {
+      background: linear-gradient(125deg, var(--dhaba-wood) 0%, #5C1D0C 55%, #9A3412 100%);
+      color: #FFFBEB;
+      border-radius: var(--radius-xl);
+      padding: 22px;
+      border: 1.5px solid rgba(251, 191, 36, 0.45);
+      box-shadow: var(--shadow-md);
+      margin-bottom: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .hero-copy {
+      max-width: 540px;
+    }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.2);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #FDE68A;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .hero-title {
+      font-size: clamp(1.35rem, 2.8vw, 1.95rem);
+      font-weight: 800;
+      color: #FDE68A;
+      line-height: 1.2;
+    }
+
+    .hero-desc {
+      font-size: 13px;
+      color: rgba(254, 243, 199, 0.88);
+      margin-top: 6px;
+    }
+
+    .table-box {
+      background: rgba(20, 8, 3, 0.42);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      min-width: 280px;
+      flex: 1;
+      max-width: 540px;
+    }
+
+    .table-box-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #FCD34D;
+    }
+
+    .active-table-chip {
+      background: var(--dhaba-emerald);
+      color: #FFFFFF;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+
+    .table-grid-6 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (min-width: 640px) {
+      .table-grid-6 {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+    }
+
+    .table-btn {
+      padding: 8px 6px;
+      border-radius: 10px;
+      text-align: left;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: #FEF3C7;
+      transition: all 0.15s ease;
+    }
+    .table-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+    .table-btn.selected {
+      background: linear-gradient(135deg, #FBBF24 0%, #EA580C 100%);
+      color: var(--dhaba-wood);
+      border-color: #FFFFFF;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .qr-locked-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .qr-lock-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #FBBF24, #F97316);
+      color: var(--dhaba-wood);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* Customer Layout Grid */
+    .customer-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+    @media (min-width: 960px) {
+      .customer-layout {
+        grid-template-columns: minmax(0, 1.85fr) minmax(320px, 1fr);
+      }
+    }
+
+    .card-surface {
+      background: #FFFFFF;
+      border: 1.5px solid #FDE68A;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .filter-panel {
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+
+    .filter-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .search-wrap {
+      flex: 1;
+      min-width: 210px;
+      position: relative;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 14px;
+    }
+
+    .search-input {
+      padding-left: 34px;
+    }
+
+    .category-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .cat-tab {
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      background: var(--dhaba-cream);
+      color: var(--dhaba-ink);
+      border: 1px solid #FCD34D;
+    }
+    .cat-tab.active {
+      background: var(--dhaba-wood);
+      color: #FCD34D;
+      border-color: var(--dhaba-wood);
+    }
+
+    /* Dish Cards */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .dish-card {
+      background: #FFFFFF;
+      border: 1.5px solid #FDE68A;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .dish-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    .dish-card.sold-out {
+      opacity: 0.68;
+    }
+
+    .dish-art-box {
+      position: relative;
+      height: 136px;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .dish-cat-pill {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(28, 12, 5, 0.82);
+      color: #FDE68A;
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .dish-diet-pill {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+    .diet-veg {
+      color: #15803D;
+      border: 1px solid #16A34A;
+    }
+    .diet-jain {
+      color: #B45309;
+      border: 1px solid #D97706;
+    }
+
+    .sold-out-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.58);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sold-out-tag {
+      background: #DC2626;
+      color: #FFFFFF;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .dish-body {
+      padding: 14px;
+    }
+
+    .dish-title-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .dish-name {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--dhaba-wood);
+      line-height: 1.25;
+    }
+
+    .dish-price {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--dhaba-saffron-dark);
+      white-space: nowrap;
+    }
+
+    .dish-desc {
+      font-size: 12px;
+      color: var(--dhaba-muted);
+      margin-top: 6px;
+    }
+
+    .dish-footer {
+      padding: 0 14px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--dhaba-wood);
+      color: #FDE68A;
+      padding: 4px 8px;
+      border-radius: 10px;
+    }
+
+    .qty-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qty-btn.plus {
+      background: var(--dhaba-marigold);
+      color: var(--dhaba-wood);
+    }
+
+    /* Sticky Thali Cart */
+    .cart-card {
+      position: sticky;
+      top: 86px;
+      border: 2px solid #F59E0B;
+      overflow: hidden;
+    }
+
+    .cart-head {
+      background: var(--dhaba-wood);
+      color: #FFFBEB;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(245, 158, 11, 0.45);
+    }
+
+    .cart-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .cart-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 270px;
+      overflow-y: auto;
+    }
+
+    .cart-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--dhaba-cream);
+      border: 1px solid #FDE68A;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .bill-box {
+      background: var(--dhaba-cream);
+      border: 1px solid #FCD34D;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .bill-row {
+      display: flex;
+      justify-content: space-between;
+      color: var(--dhaba-muted);
+    }
+
+    .bill-total {
+      display: flex;
+      justify-content: space-between;
+      padding-top: 8px;
+      border-top: 1px dashed #F59E0B;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--dhaba-wood);
+    }
+
+    /* Live Order Tracker Banner */
+    .tracker-card {
+      background: #FFFFFF;
+      border: 2px solid #F59E0B;
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .tracker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .tracker-order-box {
+      background: var(--dhaba-cream);
+      border: 1px solid #FCD34D;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .progress-track {
+      height: 7px;
+      width: 100%;
+      background: #FDE68A;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #EA580C, #15803D);
+      transition: width 0.4s ease;
+    }
+
+    /* Guest Reviews Wall */
+    .reviews-section {
+      margin-top: 28px;
+      padding: 18px;
+    }
+
+    .reviews-wall-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .review-tile {
+      background: var(--dhaba-cream);
+      border: 1px solid #FDE68A;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* ===================================================================== */
+    /* 5. SEPARATE OWNER / STAFF OPERATIONS VIEW STYLES                      */
+    /* ===================================================================== */
+    .staff-command-banner {
+      background: linear-gradient(135deg, #1E0E07 0%, #431407 100%);
+      color: #FFFBEB;
+      border-radius: var(--radius-xl);
+      padding: 20px;
+      border: 1.5px solid #F97316;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(92px, 1fr));
+      gap: 10px;
+    }
+
+    .kpi-card {
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .kpi-val {
+      font-size: 22px;
+      font-weight: 800;
+      color: #FBBF24;
+      line-height: 1.1;
+    }
+
+    .kpi-lbl {
+      font-size: 11px;
+      color: #FDE68A;
+      margin-top: 3px;
+    }
+
+    .floor-panel {
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .floor-grid-6 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .floor-table-card {
+      padding: 12px;
+      border-radius: 12px;
+      border: 2px solid #E5E7EB;
+      background: #F9FAFB;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+    .floor-table-card.occupied {
+      background: var(--dhaba-cream);
+      border-color: #F59E0B;
+    }
+    .floor-table-card.filtered {
+      background: #FFEDD5;
+      border-color: #EA580C;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .staff-tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 2px solid #FDE68A;
+    }
+
+    .staff-tabs-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .staff-tab {
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      background: #FFFFFF;
+      color: var(--dhaba-wood);
+      border: 1.5px solid #FCD34D;
+    }
+    .staff-tab.active {
+      background: var(--dhaba-wood);
+      color: #FCD34D;
+      border-color: var(--dhaba-wood);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .orders-board-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 16px;
+    }
+
+    .order-ticket {
+      background: #FFFFFF;
+      border: 2px solid #FCD34D;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-sm);
+    }
+    .order-ticket.is-new {
+      border-color: #DC2626;
+    }
+
+    .ticket-head {
+      padding: 11px 14px;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .ticket-new { background: #B91C1C; }
+    .ticket-cooking { background: #D97706; }
+    .ticket-served { background: #15803D; }
+    .ticket-completed { background: #57534E; }
+
+    .ticket-body {
+      padding: 14px;
+      font-size: 13px;
+    }
+
+    .ticket-item-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+      border-bottom: 1px solid #FEF3C7;
+    }
+
+    .ticket-note {
+      margin-top: 10px;
+      background: #FFFBEB;
+      border: 1px solid #FCD34D;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12px;
+      color: #78350F;
+    }
+
+    .ticket-foot {
+      padding: 11px 14px;
+      background: var(--dhaba-cream);
+      border-top: 1px solid #FDE68A;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Staff Menu Manager Grid */
+    .menu-manager-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (min-width: 960px) {
+      .menu-manager-grid {
+        grid-template-columns: minmax(320px, 1fr) minmax(0, 1.45fr);
+      }
+    }
+
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--dhaba-wood);
+      margin-bottom: 4px;
+    }
+
+    .inventory-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px;
+      background: var(--dhaba-cream);
+      border: 1px solid #FDE68A;
+      border-radius: 12px;
+    }
+
+    /* 6-Table QR Standee Cards Grid */
+    .qr-grid-6 {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 18px;
+      margin-top: 16px;
+    }
+
+    .qr-tent-card {
+      background: #FFFFFF;
+      border: 2.5px solid #D97706;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .qr-tent-head {
+      background: var(--dhaba-wood);
+      color: #FFFBEB;
+      padding: 14px;
+      text-align: center;
+      border-bottom: 2px solid #F59E0B;
+    }
+
+    .qr-tent-body {
+      padding: 18px;
+      background: var(--dhaba-cream);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .qr-frame {
+      background: #FFFFFF;
+      padding: 12px;
+      border-radius: 16px;
+      border: 2px solid var(--dhaba-saffron);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .qr-tent-actions {
+      padding: 12px;
+      background: #FFFFFF;
+      border-top: 1px solid #FDE68A;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* ===================================================================== */
+    /* 6. MODALS, GST RECEIPT SHEET, TOASTS, FOOTER & PRINT MEDIA          */
+    /* ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(18, 7, 2, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-box {
+      background: var(--dhaba-cream);
+      border: 2px solid #F59E0B;
+      border-radius: var(--radius-xl);
+      width: 100%;
+      max-width: 440px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .modal-head {
+      background: var(--dhaba-wood);
+      color: #FFFBEB;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    .modal-body {
+      padding: 18px;
+    }
+
+    .receipt-sheet {
+      background: #FFFFFF;
+      border: 1.5px dashed #D97706;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 12px;
+      color: var(--dhaba-ink);
+    }
+
+    .receipt-center {
+      text-align: center;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed #F59E0B;
+      margin-bottom: 10px;
+    }
+
+    .receipt-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 0;
+    }
+
+    .star-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+    }
+
+    .star-box {
+      background: #FFFFFF;
+      border: 1px solid #FDE68A;
+      border-radius: 10px;
+      padding: 8px 4px;
+    }
+
+    .star-btn {
+      font-size: 18px;
+      color: #D6D3D1;
+      padding: 0 1px;
+    }
+    .star-btn.lit {
+      color: #F59E0B;
+    }
+
+    .toast-stack {
+      position: fixed;
+      top: 84px;
+      right: 16px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 340px;
+      pointer-events: none;
+    }
+
+    .toast-msg {
+      padding: 11px 15px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: var(--shadow-lg);
+      border: 2px solid #F59E0B;
+      background: var(--dhaba-wood);
+      color: #FFFBEB;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .toast-msg.emerald {
+      background: #064E3B;
+      border-color: #34D399;
+      color: #ECFDF5;
+    }
+    .toast-msg.red {
+      background: #7F1D1D;
+      border-color: #FCA5A5;
+      color: #FEF2F2;
+    }
+
+    .app-footer {
+      background: var(--dhaba-wood);
+      color: rgba(254, 243, 199, 0.88);
+      border-top: 2px solid rgba(245, 158, 11, 0.45);
+      padding: 14px 0;
+      font-size: 12px;
+      margin-top: auto;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    @media print {
+      body {
+        background: #FFFFFF !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      body.printing-bill #bill-modal {
+        display: block !important;
+        position: static !important;
+        background: none !important;
+        padding: 0 !important;
+      }
+      body.printing-bill #bill-modal .modal-box {
+        max-width: 100% !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+      body.printing-qr #view-staff,
+      body.printing-qr #staff-section-qr {
+        display: block !important;
+      }
+      body.printing-qr .qr-grid-6 {
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 16px !important;
+      }
+      body.printing-qr .qr-tent-card {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Notification Stack -->
+  <div id="toast-container" class="no-print toast-stack"></div>
+
+  <!-- ===================================================================== -->
+  <!-- TOP HEADER (DYNAMICALLY ADAPTS BETWEEN CUSTOMER & OWNER/STAFF VIEWS)  -->
+  <!-- ===================================================================== -->
+  <header id="app-header" class="no-print app-header">
+    <div class="container header-inner">
+      <!-- Hanuman Ji Emblem & Dhaba Brand (Double-click for Discreet Owner Login) -->
+      <div id="brand-emblem-trigger" class="brand-box" title="Hanuman Dhaba &#8226; Jai Bajrang Bali (Double-click for Owner Login)">
+        <div class="emblem-wrap">
+          <svg class="emblem-halo mandala-spin" viewBox="0 0 100 100" fill="none">
+            <circle cx="50" cy="50" r="46" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/>
+            <circle cx="50" cy="50" r="38" stroke="currentColor" stroke-width="1.5" stroke-dasharray="8 3"/>
+            <path d="M50 2 L54 12 L50 8 L46 12 Z M50 98 L54 88 L50 92 L46 88 Z M2 50 L12 46 L8 50 L12 54 Z M98 50 L88 46 L92 50 L88 54 Z" fill="currentColor"/>
+          </svg>
+          <div class="emblem-core">
+            <div class="emblem-inner">
+              <!-- Lord Hanuman Ji Sacred Tilak, Mukut & Golden Gada SVG -->
+              <svg viewBox="0 0 64 64" width="36" height="36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="32" cy="32" r="26" fill="url(#saffronAura)" opacity="0.35"/>
+                <path d="M22 20 L32 8 L42 20 L38 22 L26 22 Z" fill="#F59E0B" stroke="#FDE68A" stroke-width="1"/>
+                <circle cx="32" cy="14" r="2" fill="#DC2626"/>
+                <path d="M26 24 C26 33, 38 33, 38 24" stroke="#FBBF24" stroke-width="2.6" stroke-linecap="round"/>
+                <path d="M32 23 L32 31" stroke="#EF4444" stroke-width="2.4" stroke-linecap="round"/>
+                <path d="M32 35 L32 54" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round"/>
+                <ellipse cx="32" cy="43" rx="6.5" ry="5.5" fill="url(#gadaFill)" stroke="#FDE68A" stroke-width="1"/>
+                <path d="M26 43 H38 M32 37.5 V48.5" stroke="#9A3412" stroke-width="1"/>
+                <circle cx="32" cy="55" r="2.2" fill="#F59E0B"/>
+                <defs>
+                  <radialGradient id="saffronAura" cx="0.5" cy="0.5" r="0.5">
+                    <stop offset="0%" stop-color="#F97316"/>
+                    <stop offset="100%" stop-color="#F97316" stop-opacity="0"/>
+                  </radialGradient>
+                  <linearGradient id="gadaFill" x1="25" y1="37" x2="39" y2="49" gradientUnits="userSpaceOnUse">
+                    <stop offset="0" stop-color="#FDE047"/>
+                    <stop offset="1" stop-color="#D97706"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="brand-title-row">
+            <h1 class="font-display brand-title">HANUMAN DHABA</h1>
+            <span id="header-role-tag" class="sacred-tag">&#2358;&#2381;&#2352;&#2368; &#2352;&#2366;&#2350; &#2342;&#2370;&#2340;</span>
+          </div>
+          <p id="header-subtitle" class="brand-subtitle">
+            Jai Bajrang Bali &#8226; Authentic Desi Rasoi &amp; Table Ordering
+          </p>
+        </div>
+      </div>
+
+      <!-- Right Header Area -->
+      <div class="header-actions">
+        <div class="live-pill">
+        <span class="live-dot"></span>
+        <span id="header-sync-status">Live Sync &#8226; Local</span>
+      </div>
+
+      <!-- Customer View Active Table Badge (Visible ONLY in Customer View) -->
+        <div id="header-customer-pill" class="customer-table-pill">
+          <span>&#129681;</span>
+          <span id="header-table-badge">Table 1 &#8226; Bajrang</span>
+        </div>
+
+        <!-- Owner/Staff View Controls (Visible ONLY after Owner PIN Login) -->
+        <div id="header-owner-controls" class="hidden" style="display:flex; align-items:center; gap:8px;">
+          <span class="owner-badge-pill">
+            <span>&#128081; Staff &amp; Owner Rasoi</span>
+            <span id="staff-pending-badge" class="count-pill hidden">0</span>
+          </span>
+          <button type="button" id="owner-logout-btn" class="btn btn-danger btn-sm">
+            <span>&#128682;</span>
+            <span>Exit to Customer View</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="toran-border"></div>
+  </header>
+
+  <!-- Guest Blessings Live Ticker -->
+  <div class="no-print ticker-bar">
+    <div class="container ticker-inner">
+      <span class="ticker-label">&#128591; Guest Blessings:</span>
+      <div id="reviews-ticker" class="ticker-text">
+        &#8220;Divine Dal Makhani &amp; Amritsari Kulcha! Pure blessings at Hanuman Dhaba.&#8221; &#8212; Table 2 (Kesari) &#9733;&#9733;&#9733;&#9733;&#9733;
+      </div>
+      <span id="overall-rating-pill" class="rating-badge">&#9733; 5.0 (128)</span>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: CUSTOMER PORTAL VIEW (DEFAULT & QR SCAN VIEW - NO STAFF UI)   -->
+  <!-- ===================================================================== -->
+  <main id="view-customer" class="no-print main-wrap">
+    <div class="container">
+      <!-- Welcome Hero & 6-Table Selector / QR Verified Lock -->
+      <section class="hero-banner">
+        <div class="hero-copy">
+          <div class="hero-kicker">
+            <span>&#129684;</span>
+            <span>Atithi Devo Bhava &#8226; Pure Desi Ghee &amp; Clay Tandoor</span>
+          </div>
+          <h2 id="customer-hero-title" class="font-display hero-title">
+            Swagatam! Select Your Table &amp; Order Fresh
+          </h2>
+          <p class="hero-desc">
+            Explore our illustrated traditional menu, get an itemized CGST + SGST bill right after ordering, and share your review!
+          </p>
+        </div>
+
+        <div class="table-box">
+          <div id="table-selector-header" class="table-box-head">
+            <span>&#129681; Select Your Table (6 Tables):</span>
+            <span id="selected-table-indicator" class="active-table-chip">Table 1 &#8226; Bajrang</span>
+          </div>
+
+          <!-- 6 Tables Grid -->
+          <div id="customer-table-selector" class="table-grid-6"></div>
+
+          <!-- QR-Locked Verified Badge (Shown when opened via ?table=1..6) -->
+          <div id="qr-locked-banner" class="hidden qr-locked-card">
+            <div class="qr-lock-icon">&#128274;</div>
+            <div>
+              <div id="qr-locked-title" style="font-weight:800; font-size:15px; color:#FDE68A;">
+                QR Verified: Table 1 &#8226; Bajrang
+              </div>
+              <div style="font-size:12px; color:rgba(254,243,199,0.85);">
+                Your orders, GST bill, and post-meal review are locked to this table.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Order Progress Tracker, GST Bill Access & Post-Order Review Trigger -->
+      <section id="customer-live-tracker" class="hidden tracker-card"></section>
+
+      <!-- Split Menu & Thali Order Cart -->
+      <div class="customer-layout">
+        <!-- Left: Search, Filters, Photo Menu & Guest Review Wall -->
+        <div>
+          <div class="card-surface filter-panel">
+            <div class="filter-top">
+              <div class="search-wrap">
+                <span class="search-icon">&#128269;</span>
+                <input id="menu-search" type="text" class="input-field search-input"
+                  placeholder="Search Maharaja Thali, Paneer, Paratha, Lassi, Jalebi...">
+              </div>
+
+              <button type="button" id="filter-veg-btn" class="btn btn-outline btn-sm">
+                <span>&#128994;</span>
+                <span>Jain Filter: <strong id="veg-status-text">ALL</strong></span>
+              </button>
+
+              <button type="button" id="open-review-top-btn" class="btn btn-marigold btn-sm">
+                <span>&#11088;</span>
+                <span>Write Review</span>
+              </button>
+            </div>
+
+            <div id="category-tabs" class="category-bar"></div>
+          </div>
+
+          <!-- Illustrated Photo Menu Cards -->
+          <div id="customer-menu-grid" class="menu-grid"></div>
+
+          <!-- Public Guestbook & Post-Order Reviews Wall -->
+          <section class="card-surface reviews-section">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding-bottom:12px; border-bottom:1px solid #FDE68A;">
+              <div>
+                <h3 class="font-display" style="font-size:20px; font-weight:800; color:var(--dhaba-wood);">
+                  &#128591; Guest Blessings &amp; Table Reviews
+                </h3>
+                <p style="font-size:12px; color:var(--dhaba-muted);">
+                  Real reviews shared by guests after dining across our 6 tables
+                </p>
+              </div>
+              <button type="button" id="open-review-bottom-btn" class="btn btn-saffron btn-sm">
+                &#11088; Share Your Review
+              </button>
+            </div>
+            <div id="customer-public-reviews" class="reviews-wall-grid"></div>
+          </section>
+        </div>
+
+        <!-- Right: Sticky Thali Order Cart with CGST (2.5%) & SGST (2.5%) -->
+        <aside class="card-surface cart-card">
+          <div class="cart-head">
+            <div style="display:flex; align-items:center; gap:9px;">
+              <span style="font-size:22px;">&#129368;</span>
+              <div>
+                <h3 class="font-display" style="font-size:17px; font-weight:800; color:#FCD34D; line-height:1.15;">
+                  Your Thali Order
+                </h3>
+                <p id="cart-table-subtitle" style="font-size:11px; color:rgba(254,243,199,0.85);">
+                  Assigned to Table 1 &#8226; Bajrang
+                </p>
+              </div>
+            </div>
+            <span id="cart-count-badge" class="sacred-tag" style="font-size:11px;">0 Items</span>
+          </div>
+
+          <div class="cart-body">
+            <div id="cart-items-list" class="cart-list"></div>
+
+            <div>
+              <label for="order-notes" class="form-label">
+                &#127798;&#65039; Kitchen / Spice Instructions (Optional)
+              </label>
+              <input id="order-notes" type="text" class="input-field"
+                placeholder="e.g., Less spicy, extra desi ghee on roti...">
+            </div>
+
+            <div class="bill-box">
+              <div class="bill-row">
+                <span>Subtotal</span>
+                <strong id="cart-subtotal">&#8377;0.00</strong>
+              </div>
+              <div class="bill-row">
+                <span>CGST (2.5%)</span>
+                <strong id="cart-cgst">&#8377;0.00</strong>
+              </div>
+              <div class="bill-row">
+                <span>SGST (2.5%)</span>
+                <strong id="cart-sgst">&#8377;0.00</strong>
+              </div>
+              <div class="bill-total">
+                <span>Total Payable</span>
+                <span id="cart-total" style="color:var(--dhaba-saffron-dark);">&#8377;0.00</span>
+              </div>
+            </div>
+
+            <button type="button" id="place-order-btn" class="btn btn-saffron" style="width:100%; padding:13px; font-size:14px;">
+              <span>&#128293;</span>
+              <span>Send Order &amp; Generate Bill</span>
+            </button>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: SEPARATE DEDICATED OWNER / STAFF OPERATIONS COMMAND CENTER    -->
+  <!-- ===================================================================== -->
+  <main id="view-staff" class="hidden main-wrap">
+    <div class="container">
+      <!-- Staff Operations Banner & KPIs -->
+      <section class="no-print staff-command-banner">
+        <div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:6px;">
+            <span class="sacred-tag">Staff &amp; Owner Rasoi Operations</span>
+            <button type="button" id="toggle-sound-btn" class="btn btn-sm"
+              style="background:#065F46; color:#A7F3D0; border:1px solid #34D399; padding:3px 10px;">
+              &#128276; Bell Chime: ON
+            </button>
+          </div>
+          <h2 class="font-display" style="font-size:clamp(1.35rem, 2.5vw, 1.9rem); font-weight:800; color:#FDE68A;">
+            Hanuman Dhaba &#8226; Live Kitchen, Menu &amp; QR Command Center
+          </h2>
+          <p style="font-size:12px; color:rgba(254,243,199,0.85); margin-top:3px;">
+            Manage incoming orders across all 6 tables, update menu availability, print table QR standees, and read guest reviews.
+          </p>
+        </div>
+
+        <div class="kpi-row">
+          <div class="kpi-card">
+            <div id="kpi-active-orders" class="kpi-val" style="color:#FB923C;">0</div>
+            <div class="kpi-lbl">Active Orders</div>
+          </div>
+          <div class="kpi-card">
+            <div id="kpi-occupied-tables" class="kpi-val" style="color:#34D399;">0 / 6</div>
+            <div class="kpi-lbl">Tables Active</div>
+          </div>
+          <div class="kpi-card">
+            <div id="kpi-revenue" class="kpi-val">&#8377;0</div>
+            <div class="kpi-lbl">Today&#39;s Sales</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live 6-Table Floor Status Board -->
+      <section class="no-print card-surface floor-panel">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+          <h3 style="font-size:16px; font-weight:800; color:var(--dhaba-wood);">
+            &#129681; Live 6-Table Dining Floor Status
+          </h3>
+          <span style="font-size:12px; color:var(--dhaba-muted);">Click any table card to filter its orders</span>
+        </div>
+        <div id="staff-tables-grid" class="floor-grid-6"></div>
+      </section>
+
+      <!-- Staff Operations Navigation Tabs -->
+      <div class="no-print staff-tabs-bar">
+        <div class="staff-tabs-group">
+          <button type="button" data-staff-tab="orders" class="staff-tab active">
+            &#128293; Live Kitchen &amp; Orders
+          </button>
+          <button type="button" data-staff-tab="qr" class="staff-tab">
+            &#128241; Table QR Codes (All 6 Tables)
+          </button>
+          <button type="button" data-staff-tab="menu" class="staff-tab">
+            &#127835; Dish Add-On Manager
+          </button>
+          <button type="button" data-staff-tab="reviews" class="staff-tab">
+            &#11088; Customer Reviews (<span id="reviews-count-tab">0</span>)
+          </button>
+        </div>
+
+        <div id="staff-filter-banner" class="hidden" style="display:flex; align-items:center; gap:8px; background:#FFEDD5; border:1px solid #FB923C; color:#9A3412; padding:6px 12px; border-radius:10px; font-size:12px; font-weight:800;">
+          <span id="staff-filter-label">Showing Table 1</span>
+          <button type="button" id="clear-table-filter-btn" style="text-decoration:underline; color:#B91C1C; font-weight:800;">
+            Show All Tables
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB A: LIVE KITCHEN & ORDER QUEUE -->
+      <section id="staff-section-orders" class="no-print">
+        <div id="staff-orders-board" class="orders-board-grid"></div>
+      </section>
+
+      <!-- TAB B: ALL 6 TABLES QR CODES & PRINTABLE STANDEES -->
+      <section id="staff-section-qr" class="hidden">
+        <div class="no-print card-surface" style="padding:16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+          <div>
+            <h3 class="font-display" style="font-size:20px; font-weight:800; color:var(--dhaba-wood);">
+              &#128241; Scannable QR Codes for All 6 Tables
+            </h3>
+            <p style="font-size:12px; color:var(--dhaba-muted); margin-top:2px;">
+              Each QR code encodes <code>?table=1..6</code> so scanning opens Customer-Only Mode locked to that exact table.
+            </p>
+          </div>
+          <button type="button" id="print-qr-btn" class="btn btn-saffron">
+            <span>&#128424;&#65039;</span>
+            <span>Print All 6 Table QR Standees</span>
+          </button>
+        </div>
+
+        <div id="print-qr-sheet" class="qr-grid-6"></div>
+      </section>
+
+      <!-- TAB C: DISH ADD-ON & MENU MANAGER -->
+      <section id="staff-section-menu" class="no-print hidden menu-manager-grid">
+        <div class="card-surface" style="padding:18px;">
+          <h3 class="font-display" style="font-size:19px; font-weight:800; color:var(--dhaba-wood);">
+            &#10133; Add New Dish to Photo Menu
+          </h3>
+          <p style="font-size:12px; color:var(--dhaba-muted); margin:3px 0 14px;">
+            Publishes immediately to the Customer Menu across all 6 tables
+          </p>
+
+          <form id="add-dish-form" class="form-stack">
+            <div>
+              <label for="new-dish-name" class="form-label">Dish Name *</label>
+              <input id="new-dish-name" type="text" required class="input-field" placeholder="e.g., Paneer Tikka Tandoor Platter">
+            </div>
+
+            <div class="form-row-2">
+              <div>
+                <label for="new-dish-category" class="form-label">Category *</label>
+                <select id="new-dish-category" class="input-field">
+                  <option value="Thalis">Thalis</option>
+                  <option value="Main Course">Main Course</option>
+                  <option value="Tandoor &amp; Breads">Tandoor &amp; Breads</option>
+                  <option value="Starters &amp; Chaat">Starters &amp; Chaat</option>
+                  <option value="Beverages &amp; Sweets">Beverages &amp; Sweets</option>
+                </select>
+              </div>
+              <div>
+                <label for="new-dish-price" class="form-label">Price (&#8377;) *</label>
+                <input id="new-dish-price" type="number" min="10" max="5000" required class="input-field" placeholder="240">
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div>
+                <label for="new-dish-veg" class="form-label">Dietary Tag</label>
+                <select id="new-dish-veg" class="input-field">
+                  <option value="veg">&#128994; Pure Veg</option>
+                  <option value="jain">&#128992; Pure Veg &amp; Jain</option>
+                </select>
+              </div>
+              <div>
+                <label for="new-dish-badge" class="form-label">Custom Badge Emoji</label>
+                <input id="new-dish-badge" type="text" maxlength="4" class="input-field" placeholder="&#128293;">
+              </div>
+            </div>
+
+            <div>
+              <label for="new-dish-art" class="form-label">SVG Dish Photo Artwork</label>
+              <select id="new-dish-art" class="input-field">
+                <option value="thali">&#127857; Maharaja Desi Thali</option>
+                <option value="curry">&#127858; Dal Makhani / Handi Curry</option>
+                <option value="tandoor">&#129747; Tandoori Paneer &amp; Paratha</option>
+                <option value="chaat">&#129375; Chole Bhature &amp; Chaat</option>
+                <option value="lassi">&#129371; Kulhad Chai &amp; Kesar Lassi</option>
+                <option value="sweet">&#127854; Desi Ghee Jalebi &amp; Rabri</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="new-dish-desc" class="form-label">Description *</label>
+              <textarea id="new-dish-desc" rows="2" required class="input-field"
+                placeholder="Slow-cooked in earthen handi with aromatic Indian spices &amp; pure desi ghee..."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-saffron" style="width:100%; padding:12px;">
+              &#127835; Add Dish to Live Menu
+            </button>
+          </form>
+        </div>
+
+        <div class="card-surface" style="padding:18px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+            <h3 class="font-display" style="font-size:19px; font-weight:800; color:var(--dhaba-wood);">
+              Current Menu Inventory &amp; Stock
+            </h3>
+            <span id="staff-menu-total" class="rating-badge">0 Dishes</span>
+          </div>
+          <div id="staff-menu-list" class="form-stack" style="max-height:540px; overflow-y:auto;"></div>
+        </div>
+      </section>
+
+      <!-- TAB D: CUSTOMER REVIEWS FEED -->
+      <section id="staff-section-reviews" class="no-print hidden">
+        <div class="card-surface" style="padding:18px;">
+          <h3 class="font-display" style="font-size:20px; font-weight:800; color:var(--dhaba-wood);">
+            Guest Post-Order Reviews &amp; Ratings
+          </h3>
+          <p style="font-size:12px; color:var(--dhaba-muted); margin-top:2px;">
+            Real-time feedback submitted by guests after placing orders at their assigned tables
+          </p>
+          <div id="staff-reviews-grid" class="reviews-wall-grid"></div>
+        </div>
+      </section>
+
+      <!-- TAB E: FIREBASE CLOUD CROSS-DEVICE SYNC SETUP -->
+      <section id="staff-section-firebase" class="no-print hidden">
+        <div class="card-surface" style="padding:18px; max-width:780px;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;">
+            <div>
+              <h3 class="font-display" style="font-size:20px; font-weight:800; color:var(--dhaba-wood);">
+                &#9729;&#65039; Firebase Live Cross-Device Sync (अलग-अलग फ़ोन में लाइव सिंक)
+              </h3>
+              <p style="font-size:12px; color:var(--dhaba-muted); margin-top:2px;">
+                Paste your Firebase Realtime Database config below so customer QR orders appear live on other phones/tablets.
+              </p>
+            </div>
+            <span id="fb-connection-badge" class="rating-badge">Mode: Local Fallback</span>
+          </div>
+
+          <div style="background:#FEF3C7; border:1px solid #F59E0B; border-radius:12px; padding:12px; font-size:12px; color:#78350F; margin-bottom:14px;">
+            <strong>कैसे जोड़ें:</strong> Firebase Console में <strong>Realtime Database</strong> बनाएं और Web App की <code>firebaseConfig</code> (या JSON) नीचे पेस्ट करके <strong>Save &amp; Connect Cloud</strong> दबाएं। बिना कॉन्फ़िग के यह ऐप Local Sync पर काम करता है।
+          </div>
+
+          <form id="firebase-config-form" class="form-stack">
+            <div>
+              <label for="fb-config-input" class="form-label">Firebase Config (JS Object या JSON)</label>
+              <textarea id="fb-config-input" rows="7" class="input-field" style="font-family:monospace; font-size:12px;"
+                placeholder='{&#10;  "apiKey": "AIza...",&#10;  "authDomain": "hanuman-dhaba.firebaseapp.com",&#10;  "databaseURL": "https://hanuman-dhaba-default-rtdb.firebaseio.com",&#10;  "projectId": "hanuman-dhaba",&#10;  "appId": "1:123456:web:abcdef"&#10;}'></textarea>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:10px;">
+              <button type="submit" class="btn btn-saffron">
+                <span>&#9889;</span>
+                <span>Save &amp; Connect Cloud</span>
+              </button>
+              <button type="button" id="fb-disconnect-btn" class="btn btn-outline">
+                <span>&#128268;</span>
+                <span>Use Local Mode Only</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- POST-ORDER GST BILL RECEIPT MODAL (CGST 2.5% + SGST 2.5%)           -->
+  <!-- ===================================================================== -->
+  <div id="bill-modal" class="hidden modal-backdrop">
+    <div class="modal-box">
+      <div class="no-print modal-head">
+        <div style="display:flex; align-items:center; gap:9px;">
+          <span style="font-size:22px;">&#129534;</span>
+          <div>
+            <h3 class="font-display" style="font-size:18px; font-weight:800; color:#FCD34D;">
+              Hanuman Dhaba &#8226; Tax Invoice
+            </h3>
+            <p style="font-size:11px; color:rgba(254,243,199,0.85);">
+              Includes CGST (2.5%) &amp; SGST (2.5%)
+            </p>
+          </div>
+        </div>
+        <button type="button" id="close-bill-modal-btn" style="color:#FCD34D; font-size:20px; font-weight:800; padding:4px 8px;">&#10005;</button>
+      </div>
+
+      <div class="modal-body form-stack">
+        <div id="bill-receipt-content" class="receipt-sheet"></div>
+
+        <div class="no-print" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button type="button" id="print-bill-btn" class="btn btn-marigold btn-sm">
+            <span>&#128424;&#65039;</span>
+            <span>Print Bill</span>
+          </button>
+          <button type="button" id="download-bill-btn" class="btn btn-outline btn-sm">
+            <span>&#11015;&#65039;</span>
+            <span>Download (.txt)</span>
+          </button>
+        </div>
+
+        <button type="button" id="bill-to-review-btn" class="no-print btn btn-saffron" style="width:100%;">
+          &#11088; Rate Your Order &amp; Leave Review
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- OWNER LOGIN PIN MODAL (PROTECTS STAFF/OWNER OPERATIONS VIEW)          -->
+  <!-- ===================================================================== -->
+  <div id="owner-login-modal" class="no-print hidden modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div style="display:flex; align-items:center; gap:9px;">
+          <span style="font-size:22px;">&#128272;</span>
+          <div>
+            <h3 class="font-display" style="font-size:18px; font-weight:800; color:#FCD34D;">
+              Owner &amp; Staff Login
+            </h3>
+            <p style="font-size:11px; color:rgba(254,243,199,0.85);">
+              Authorized Hanuman Dhaba Management Only
+            </p>
+          </div>
+        </div>
+        <button type="button" id="close-owner-modal-btn" style="color:#FCD34D; font-size:20px; font-weight:800; padding:4px 8px;">&#10005;</button>
+      </div>
+
+      <form id="owner-login-form" class="modal-body form-stack">
+        <div style="background:#FEF3C7; border:1px solid #F59E0B; border-radius:10px; padding:10px; font-size:12px; color:#78350F;">
+          <strong>Owner Login:</strong> Enter your private owner PIN to open the Staff Operations &amp; QR Command Center.
+        </div>
+
+        <div>
+          <label for="owner-pin-input" class="form-label">Enter Owner PIN *</label>
+          <input id="owner-pin-input" type="password" inputmode="numeric" required class="input-field"
+            style="text-align:center; font-size:20px; letter-spacing:0.25em; font-weight:800;" placeholder="&#8226;&#8226;&#8226;">
+        </div>
+
+        <button type="submit" class="btn btn-saffron" style="width:100%; padding:12px;">
+          Unlock Staff &amp; Owner View &#128681;
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- POST-ORDER CUSTOMER REVIEW MODAL                                      -->
+  <!-- ===================================================================== -->
+  <div id="review-modal" class="no-print hidden modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div style="display:flex; align-items:center; gap:9px;">
+          <span style="font-size:22px;">&#128591;</span>
+          <div>
+            <h3 class="font-display" style="font-size:18px; font-weight:800; color:#FCD34D;">
+              Share Your Dhaba Blessing
+            </h3>
+            <p id="review-modal-table-label" style="font-size:11px; color:rgba(254,243,199,0.85);">
+              Dining at Table 1 &#8226; Bajrang
+            </p>
+          </div>
+        </div>
+        <button type="button" id="close-review-modal-btn" style="color:#FCD34D; font-size:20px; font-weight:800; padding:4px 8px;">&#10005;</button>
+      </div>
+
+      <form id="customer-review-form" class="modal-body form-stack">
+        <div>
+          <label for="review-guest-name" class="form-label">Your Name *</label>
+          <input id="review-guest-name" type="text" required class="input-field" placeholder="e.g., Ramesh Sharma">
+        </div>
+
+        <div class="star-row">
+          <div class="star-box">
+            <div style="font-size:11px; font-weight:800; color:var(--dhaba-muted); margin-bottom:3px;">&#127835; Food Taste</div>
+            <div id="star-group-taste"></div>
+          </div>
+          <div class="star-box">
+            <div style="font-size:11px; font-weight:800; color:var(--dhaba-muted); margin-bottom:3px;">&#9889; Service</div>
+            <div id="star-group-service"></div>
+          </div>
+          <div class="star-box">
+            <div style="font-size:11px; font-weight:800; color:var(--dhaba-muted); margin-bottom:3px;">&#129684; Ambiance</div>
+            <div id="star-group-ambiance"></div>
+          </div>
+        </div>
+
+        <div>
+          <label for="review-comment" class="form-label">Your Review &amp; Feedback *</label>
+          <textarea id="review-comment" rows="3" required class="input-field"
+            placeholder="Tell us what you loved about the food &amp; hospitality..."></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-saffron" style="width:100%; padding:12px;">
+          Submit Review &amp; Blessings &#128591;
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER WITH DISCREET OWNER LOGIN                                      -->
+  <!-- ===================================================================== -->
+  <footer class="no-print app-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong style="color:#FCD34D;">Hanuman Dhaba</strong> &#8226; Pure Desi Hospitality &#8226; Open 7:00 AM &#8211; 11:30 PM
+      </div>
+      <div style="display:flex; align-items:center; gap:16px;">
+        <button type="button" id="footer-owner-btn" style="color:#FDE68A; font-weight:700; display:inline-flex; align-items:center; gap:5px;">
+          <span>&#128274;</span>
+          <span>Owner Login</span>
+        </button>
+        <button type="button" id="reset-demo-btn" hidden style="color:rgba(252,211,77,0.75); text-decoration:underline;">
+          Reset Demo
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- ZERO-DEPENDENCY APPLICATION LOGIC & PURE-JS QR GENERATOR              -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------------------------------------------------------------------
+      // 1. CONSTANTS, 6 SACRED TABLES, GST RATES & AUTHENTIC SEED MENU
+      // ---------------------------------------------------------------------
+      const STORAGE_KEY = 'hanuman_dhaba_state_v4';
+      const OWNER_AUTH_KEY = 'hanuman_dhaba_owner_auth_v4';
+      const FB_CONFIG_KEY = 'hanuman_dhaba_fb_config_v1';
+      const WS_RETRY_MAX = 15000;
+      const CGST_RATE = 0.025;
+      const SGST_RATE = 0.025;
+
+      const TABLES = [
+        { id: 1, name: 'Bajrang', icon: '&#128681;' },
+        { id: 2, name: 'Kesari', icon: '&#129409;' },
+        { id: 3, name: 'Maruti', icon: '&#127788;&#65039;' },
+        { id: 4, name: 'Pawan', icon: '&#129684;' },
+        { id: 5, name: 'Anjani', icon: '&#127802;' },
+        { id: 6, name: 'Sankatmochan', icon: '&#128329;&#65039;' }
+      ];
+
+      const CATEGORIES = [
+        'All',
+        'Thalis',
+        'Main Course',
+        'Tandoor & Breads',
+        'Starters & Chaat',
+        'Beverages & Sweets'
+      ];
+
+      const INITIAL_MENU = [
+        {
+          id: 'dish_1',
+          name: 'Bajrang Maharaja Desi Thali',
+          category: 'Thalis',
+          price: 320,
+          diet: 'veg',
+          badge: '&#128081;',
+          art: 'thali',
+          available: true,
+          desc: 'Dal Makhani, Shahi Paneer, Mix Veg, Jeera Rice, 2 Butter Tandoori Roti, Boondi Raita, Papad & Desi Ghee Gulab Jamun.'
+        },
+        {
+          id: 'dish_2',
+          name: 'Dal Makhani Handi Tadka',
+          category: 'Main Course',
+          price: 210,
+          diet: 'veg',
+          badge: '&#128293;',
+          art: 'curry',
+          available: true,
+          desc: 'Whole black urad lentils simmered overnight on slow charcoal embers, finished with white makkhan and roasted jeera.'
+        },
+        {
+          id: 'dish_3',
+          name: 'Paneer Tikka Tandoor Platter',
+          category: 'Tandoor & Breads',
+          price: 260,
+          diet: 'jain',
+          badge: '&#11088;',
+          art: 'tandoor',
+          available: true,
+          desc: 'Chargrilled malai cottage cheese marinated in hung curd, Kashmiri chilli & ajwain, served with mint chutney.'
+        },
+        {
+          id: 'dish_4',
+          name: 'Stuffed Aloo Paratha & Makkhan',
+          category: 'Tandoor & Breads',
+          price: 120,
+          diet: 'veg',
+          badge: '&#129472;',
+          art: 'tandoor',
+          available: true,
+          desc: 'Tandoor-baked whole wheat paratha stuffed with spiced mashed potatoes, topped with a generous dollop of white butter.'
+        },
+        {
+          id: 'dish_5',
+          name: 'Pindi Chole Bhature Feast',
+          category: 'Starters & Chaat',
+          price: 165,
+          diet: 'veg',
+          badge: '&#127798;&#65039;',
+          art: 'chaat',
+          available: true,
+          desc: 'Fluffy golden bhature served with dark spiced Amritsari Pindi Chole, pickled green chillies & tangy tamarind chutney.'
+        },
+        {
+          id: 'dish_6',
+          name: 'Masala Kulhad Chai',
+          category: 'Beverages & Sweets',
+          price: 55,
+          diet: 'jain',
+          badge: '&#127811;',
+          art: 'lassi',
+          available: true,
+          desc: 'Strong Assam tea brewed with crushed green cardamom, fresh ginger, cloves & tulsi served in an earthy clay kulhad.'
+        },
+        {
+          id: 'dish_7',
+          name: 'Kesar Badam Kulhad Lassi',
+          category: 'Beverages & Sweets',
+          price: 95,
+          diet: 'jain',
+          badge: '&#129372;',
+          art: 'lassi',
+          available: true,
+          desc: 'Thick churned yogurt lassi infused with Kashmiri saffron strands, roasted almonds, pistachios & fresh malai.'
+        },
+        {
+          id: 'dish_8',
+          name: 'Desi Ghee Jalebi & Rabri',
+          category: 'Beverages & Sweets',
+          price: 135,
+          diet: 'jain',
+          badge: '&#127852;',
+          art: 'sweet',
+          available: true,
+          desc: 'Hot, crisp saffron-soaked jalebis fried in pure cow desi ghee, paired with chilled cardamom-almond rabri.'
+        }
+      ];
+
+      function computeBillBreakdown(subtotal) {
+        const sub = Number(subtotal) || 0;
+        const cgst = Number((sub * CGST_RATE).toFixed(2));
+        const sgst = Number((sub * SGST_RATE).toFixed(2));
+        const total = Number((sub + cgst + sgst).toFixed(2));
+        return { subtotal: sub, cgst, sgst, total };
+      }
+
+      function formatRupees(amount) {
+        const num = Number(amount) || 0;
+        return `&#8377;${num.toFixed(2)}`;
+      }
+
+      const seedB1 = computeBillBreakdown(830);
+      const seedB2 = computeBillBreakdown(440);
+
+      const INITIAL_ORDERS = [
+        {
+          id: 'ORD-1081',
+          tableId: 2,
+          items: [
+            { dishId: 'dish_1', name: 'Bajrang Maharaja Desi Thali', price: 320, qty: 2 },
+            { dishId: 'dish_7', name: 'Kesar Badam Kulhad Lassi', price: 95, qty: 2 }
+          ],
+          notes: 'Extra makkhan on rotis please',
+          subtotal: seedB1.subtotal,
+          cgst: seedB1.cgst,
+          sgst: seedB1.sgst,
+          total: seedB1.total,
+          status: 'cooking',
+          createdAt: '10 mins ago'
+        },
+        {
+          id: 'ORD-1082',
+          tableId: 4,
+          items: [
+            { dishId: 'dish_5', name: 'Pindi Chole Bhature Feast', price: 165, qty: 2 },
+            { dishId: 'dish_6', name: 'Masala Kulhad Chai', price: 55, qty: 2 }
+          ],
+          notes: 'Medium spicy chole',
+          subtotal: seedB2.subtotal,
+          cgst: seedB2.cgst,
+          sgst: seedB2.sgst,
+          total: seedB2.total,
+          status: 'new',
+          createdAt: 'Just now'
+        }
+      ];
+
+      const INITIAL_REVIEWS = [
+        {
+          id: 'rev_1',
+          tableId: 2,
+          guestName: 'Vikramaditya Joshi',
+          taste: 5,
+          service: 5,
+          ambiance: 5,
+          comment: 'Divine Dal Makhani Handi and Kesar Badam Kulhad Lassi! True Hanuman Dhaba warmth and hospitality.',
+          timestamp: 'Today, 1:15 PM'
+        },
+        {
+          id: 'rev_2',
+          tableId: 5,
+          guestName: 'Ananya Sharma',
+          taste: 5,
+          service: 5,
+          ambiance: 4,
+          comment: 'Bajrang Maharaja Thali is wholesome and authentic. Loved scanning our table QR and tracking our order live!',
+          timestamp: 'Today, 12:30 PM'
+        }
+      ];
+
+      // ---------------------------------------------------------------------
+      // 2. APPLICATION STATE & MULTI-TAB REAL-TIME SYNCHRONIZATION
+      // ---------------------------------------------------------------------
+      let appState = {
+        menu: [],
+        orders: [],
+        reviews: [],
+        orderCounter: 1083
+      };
+
+      let uiState = {
+        isOwnerAuthenticated: false,
+        currentView: 'customer',
+        selectedTable: 1,
+        isTableLockedByQR: false,
+        selectedCategory: 'All',
+        jainOnly: false,
+        cart: {},
+        activeBillOrderId: null,
+        staffSubTab: 'orders',
+        staffTableFilter: null,
+        soundEnabled: true,
+        reviewRatings: { taste: 5, service: 5, ambiance: 5 }
+      };
+
+      
+      // ---- Live server connection (WebSocket + secured REST) ----
+      uiState.tableKey = '';
+      appState.tables = [];
+      let ws = null, wsRetry = 800, wsTimer = null, firstSnap = true, connected = false;
+
+      async function api(method, url, body) {
+        const res = await fetch(url, {
+          method,
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'dhaba' },
+          body: body ? JSON.stringify(body) : undefined
+        });
+        let data = {};
+        try { data = await res.json(); } catch (e) { /* ignore */ }
+        if (!res.ok) {
+          const err = new Error(data.error || 'Request failed');
+          err.status = res.status;
+          throw err;
+        }
+        return data;
+      }
+
+      function updateSyncStatusBadge() {
+        const el = document.getElementById('header-sync-status');
+        if (el) el.textContent = connected ? 'Live • Connected (Secure)' : 'Reconnecting…';
+      }
+
+      function applySnapshot(snap) {
+        const prevNew = new Set(appState.orders.filter(o => o.status === 'new').map(o => o.id));
+        appState.menu = snap.menu || [];
+        appState.orders = (snap.orders || []).map(normalizeOrder);
+        appState.reviews = snap.reviews || [];
+        appState.tables = snap.tables || [];
+
+        const isOwner = snap.role === 'owner';
+        if (isOwner && !uiState.isOwnerAuthenticated && !uiState.isTableLockedByQR) {
+          uiState.isOwnerAuthenticated = true;
+          if (firstSnap) uiState.currentView = 'staff';
+          switchView(uiState.currentView);
+        } else if (!isOwner && uiState.isOwnerAuthenticated) {
+          uiState.isOwnerAuthenticated = false;
+          switchView('customer');
+          showToast('Owner session ended. Please log in again.', 'orange');
+        }
+        if (isOwner && !firstSnap && appState.orders.some(o => o.status === 'new' && !prevNew.has(o.id))) {
+          playTempleChime();
+          showToast('New order arrived in the Rasoi!', 'orange');
+        }
+        firstSnap = false;
+        renderAll();
+        updateOrderGate();
+      }
+
+      function connectRealtime() {
+        clearTimeout(wsTimer);
+        if (ws) { ws.onclose = null; try { ws.close(); } catch (e) { /* ignore */ } }
+        const q = uiState.isTableLockedByQR && uiState.tableKey
+          ? `?table=${uiState.selectedTable}&key=${encodeURIComponent(uiState.tableKey)}` : '';
+        ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws${q}`);
+        ws.onopen = () => { connected = true; wsRetry = 800; updateSyncStatusBadge(); };
+        ws.onmessage = ev => { try { applySnapshot(JSON.parse(ev.data)); } catch (e) { console.warn(e); } };
+        ws.onclose = () => {
+          connected = false; updateSyncStatusBadge();
+          wsTimer = setTimeout(connectRealtime, wsRetry);
+          wsRetry = Math.min(wsRetry * 2, WS_RETRY_MAX);
+        };
+      }
+
+      function currentTableEnabled() {
+        const t = appState.tables.find(x => x.id === uiState.selectedTable);
+        return !!(t && t.enabled);
+      }
+
+      function updateOrderGate() {
+        const btn = document.getElementById('place-order-btn');
+        if (!btn) return;
+        let note = document.getElementById('order-gate-note');
+        if (!note) {
+          note = document.createElement('div');
+          note.id = 'order-gate-note';
+          note.style.cssText = 'margin-bottom:8px; padding:8px 10px; border-radius:10px; font-size:12px; font-weight:700;';
+          btn.parentNode.insertBefore(note, btn);
+        }
+        let msg = '';
+        if (!uiState.tableKey) msg = 'Please scan the QR code on your table to place an order.';
+        else if (!currentTableEnabled()) msg = 'Ordering for this table has not been enabled yet. Please ask our staff.';
+        note.textContent = msg;
+        note.style.display = msg ? 'block' : 'none';
+        note.style.background = '#FEE2E2';
+        note.style.color = '#991B1B';
+        btn.disabled = !!msg;
+        btn.style.opacity = msg ? '0.55' : '1';
+      }
+
+      function saveStateToStorage(shouldRender = true) { if (shouldRender) renderAll(); }
+      function loadStateFromStorage() { /* state now lives on the secured server */ }
+      function loadSavedFirebaseConfig() { return null; }
+      async function connectFirebaseRealtime() { /* replaced by built-in secure server sync */ }
+      function cleanupFirebaseListeners() { /* n/a */ }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getTable(tableId) {
+        return TABLES.find(t => t.id === Number(tableId)) || TABLES[0];
+      }
+
+      function normalizeOrder(ord) {
+        const items = Array.isArray(ord.items) ? ord.items : [];
+        const sub = typeof ord.subtotal === 'number'
+          ? ord.subtotal
+          : items.reduce((s, i) => s + (Number(i.price) || 0) * (Number(i.qty) || 1), 0);
+        const calc = computeBillBreakdown(sub);
+        return {
+          id: String(ord.id || 'ORD-0000'),
+          tableId: Number(ord.tableId) || 1,
+          items,
+          notes: String(ord.notes || ''),
+          subtotal: calc.subtotal,
+          cgst: typeof ord.cgst === 'number' ? ord.cgst : calc.cgst,
+          sgst: typeof ord.sgst === 'number' ? ord.sgst : calc.sgst,
+          total: typeof ord.total === 'number' ? ord.total : calc.total,
+          status: ord.status || 'new',
+          createdAt: ord.createdAt || 'Just now'
+        };
+      }
+
+
+      // ---------------------------------------------------------------------
+      // 3. WEB AUDIO API TEMPLE BELL CHIME (OFFLINE-SAFE)
+      // ---------------------------------------------------------------------
+      function playTempleChime() {
+        if (!uiState.soundEnabled) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(1046.5, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(523.25, ctx.currentTime + 0.55);
+          gain.gain.setValueAtTime(0.18, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.7);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.72);
+        } catch (err) {
+          // Ignore browser autoplay restrictions silently
+        }
+      }
+
+      // ---------------------------------------------------------------------
+      // 4. PURE-SVG CUSTOM DISH ARTWORK (CRISP & OFFLINE-SAFE)
+      // ---------------------------------------------------------------------
+      function renderDishIllustrationSVG(artType, dishName) {
+        const label = escapeHtml(dishName);
+        const themes = {
+          thali: {
+            bgFrom: '#9A3412', bgTo: '#D97706',
+            svg: `
+              <circle cx="160" cy="70" r="52" fill="#FDE68A" stroke="#B45309" stroke-width="4"/>
+              <circle cx="160" cy="70" r="44" fill="none" stroke="#D97706" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <circle cx="138" cy="52" r="12" fill="#DC2626" stroke="#FFFBEB" stroke-width="2"/>
+              <circle cx="164" cy="46" r="12" fill="#EA580C" stroke="#FFFBEB" stroke-width="2"/>
+              <circle cx="186" cy="62" r="11" fill="#15803D" stroke="#FFFBEB" stroke-width="2"/>
+              <ellipse cx="144" cy="84" rx="18" ry="12" fill="#F59E0B" stroke="#92400E" stroke-width="1.5"/>
+              <circle cx="178" cy="88" r="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+            `
+          },
+          curry: {
+            bgFrom: '#7C2D12', bgTo: '#EA580C',
+            svg: `
+              <path d="M118 68 C118 104, 202 104, 202 68 Z" fill="#B45309" stroke="#FDE68A" stroke-width="2.5"/>
+              <ellipse cx="160" cy="68" rx="42" ry="12" fill="#EA580C" stroke="#FDE68A" stroke-width="2"/>
+              <ellipse cx="160" cy="68" rx="34" ry="8" fill="#F59E0B"/>
+              <circle cx="152" cy="67" r="4" fill="#FFFBEB"/>
+              <circle cx="168" cy="69" r="3.5" fill="#15803D"/>
+              <path d="M145 48 Q142 38 148 30 M160 45 Q157 35 163 27 M175 48 Q172 38 178 30" stroke="#FDE68A" stroke-width="2" stroke-linecap="round" fill="none"/>
+            `
+          },
+          tandoor: {
+            bgFrom: '#78350F', bgTo: '#B45309',
+            svg: `
+              <ellipse cx="150" cy="74" rx="36" ry="26" fill="#FDE68A" stroke="#92400E" stroke-width="2.5"/>
+              <ellipse cx="172" cy="68" rx="34" ry="24" fill="#FEF3C7" stroke="#B45309" stroke-width="2.5"/>
+              <circle cx="162" cy="62" r="3" fill="#92400E"/>
+              <circle cx="178" cy="72" r="3.5" fill="#92400E"/>
+              <circle cx="168" cy="78" r="2.5" fill="#15803D"/>
+              <circle cx="182" cy="60" r="2.5" fill="#15803D"/>
+            `
+          },
+          chaat: {
+            bgFrom: '#991B1B', bgTo: '#D97706',
+            svg: `
+              <path d="M114 78 L206 78 L192 102 L128 102 Z" fill="#15803D" stroke="#FDE68A" stroke-width="2"/>
+              <ellipse cx="146" cy="62" rx="22" ry="16" fill="#F59E0B" stroke="#92400E" stroke-width="2"/>
+              <ellipse cx="176" cy="64" rx="22" ry="16" fill="#FBBF24" stroke="#92400E" stroke-width="2"/>
+              <circle cx="160" cy="68" r="4" fill="#DC2626"/>
+              <circle cx="148" cy="72" r="3" fill="#FFFBEB"/>
+              <circle cx="174" cy="72" r="3" fill="#16A34A"/>
+            `
+          },
+          lassi: {
+            bgFrom: '#92400E', bgTo: '#F59E0B',
+            svg: `
+              <path d="M138 42 L182 42 L176 102 L144 102 Z" fill="#C2410C" stroke="#FDE68A" stroke-width="2.5"/>
+              <ellipse cx="160" cy="42" rx="22" ry="6" fill="#FFFBEB" stroke="#F59E0B" stroke-width="2"/>
+              <circle cx="156" cy="42" r="2.5" fill="#EA580C"/>
+              <circle cx="165" cy="41" r="2" fill="#15803D"/>
+              <path d="M141 64 H179 M142 82 H178" stroke="#9A3412" stroke-width="1.5"/>
+            `
+          },
+          sweet: {
+            bgFrom: '#831843', bgTo: '#EA580C',
+            svg: `
+              <ellipse cx="160" cy="84" rx="46" ry="16" fill="#FDE68A" stroke="#B45309" stroke-width="2"/>
+              <circle cx="145" cy="72" r="14" fill="none" stroke="#F97316" stroke-width="5"/>
+              <circle cx="145" cy="72" r="7" fill="none" stroke="#FBBF24" stroke-width="3.5"/>
+              <circle cx="175" cy="72" r="14" fill="none" stroke="#F97316" stroke-width="5"/>
+              <circle cx="175" cy="72" r="7" fill="none" stroke="#FBBF24" stroke-width="3.5"/>
+            `
+          }
+        };
+
+        const t = themes[artType] || themes.curry;
+        return `
+          <svg viewBox="0 0 320 136" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${label}">
+            <defs>
+              <linearGradient id="grad_${artType}" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="${t.bgFrom}"/>
+                <stop offset="100%" stop-color="${t.bgTo}"/>
+              </linearGradient>
+            </defs>
+            <rect width="320" height="136" fill="url(#grad_${artType})"/>
+            <circle cx="280" cy="24" r="44" fill="#FDE68A" opacity="0.12"/>
+            <circle cx="40" cy="116" r="48" fill="#FFFBEB" opacity="0.1"/>
+            ${t.svg}
+          </svg>
+        `;
+      }
+
+      // ---------------------------------------------------------------------
+      // 5. PURE-JS SCANNABLE QR CODE SVG GENERATOR (VERSIONS 1-6, ECC LEVEL L)
+      // ---------------------------------------------------------------------
+      function generateRealQrSvg(text, size = 166) {
+        const matrix = buildQrMatrix(text);
+        const count = matrix.length;
+        const quiet = 2;
+        const total = count + quiet * 2;
+        let rects = '';
+        for (let r = 0; r < count; r++) {
+          for (let c = 0; c < count; c++) {
+            if (matrix[r][c]) {
+              rects += `<rect x="${c + quiet}" y="${r + quiet}" width="1" height="1" fill="#2A1208"/>`;
+            }
+          }
+        }
+        return `
+          <svg viewBox="0 0 ${total} ${total}" width="${size}" height="${size}" shape-rendering="crispEdges" style="display:block;">
+            <rect width="${total}" height="${total}" fill="#FFFFFF"/>
+            ${rects}
+          </svg>
+        `;
+      }
+
+      function buildQrMatrix(input) {
+        const dataBytes = new TextEncoder().encode(input);
+        const versions = [
+          { v: 1, size: 21, dataCodewords: 19, eccPerBlock: 7, align: [] },
+          { v: 2, size: 25, dataCodewords: 34, eccPerBlock: 10, align: [6, 18] },
+          { v: 3, size: 29, dataCodewords: 55, eccPerBlock: 15, align: [6, 22] },
+          { v: 4, size: 33, dataCodewords: 80, eccPerBlock: 20, align: [6, 26] },
+          { v: 5, size: 37, dataCodewords: 108, eccPerBlock: 26, align: [6, 30] },
+          { v: 6, size: 41, dataCodewords: 136, eccPerBlock: 36, align: [6, 34] }
+        ];
+        const ver = versions.find(x => dataBytes.length + 2 <= x.dataCodewords) || versions[versions.length - 1];
+        const clipped = dataBytes.slice(0, ver.dataCodewords - 2);
+        const N = ver.size;
+
+        const bits = [];
+        const pushBits = (val, len) => {
+          for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+        };
+        pushBits(0b0100, 4);
+        pushBits(clipped.length, 8);
+        for (const b of clipped) pushBits(b, 8);
+        pushBits(0, Math.min(4, ver.dataCodewords * 8 - bits.length));
+        while (bits.length % 8 !== 0) bits.push(0);
+        const padBytes = [0xEC, 0x11];
+        let padIdx = 0;
+        while (bits.length < ver.dataCodewords * 8) {
+          pushBits(padBytes[padIdx % 2], 8);
+          padIdx++;
+        }
+
+        const codewords = [];
+        for (let i = 0; i < bits.length; i += 8) {
+          let byte = 0;
+          for (let j = 0; j < 8; j++) byte = (byte << 1) | bits[i + j];
+          codewords.push(byte);
+        }
+
+        const ecc = computeReedSolomon(codewords, ver.eccPerBlock);
+        const allCodewords = codewords.concat(ecc);
+
+        const modules = Array.from({ length: N }, () => Array(N).fill(null));
+        const isFunc = Array.from({ length: N }, () => Array(N).fill(false));
+
+        const setFunc = (r, c, val) => {
+          if (r >= 0 && r < N && c >= 0 && c < N) {
+            modules[r][c] = val ? 1 : 0;
+            isFunc[r][c] = true;
+          }
+        };
+
+        const placeFinder = (row, col) => {
+          for (let r = -1; r <= 7; r++) {
+            for (let c = -1; c <= 7; c++) {
+              const inOuter = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+              const inInner = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+              const onBorder = r === 0 || r === 6 || c === 0 || c === 6;
+              setFunc(row + r, col + c, inOuter && (onBorder || inInner));
+            }
+          }
+        };
+        placeFinder(0, 0);
+        placeFinder(0, N - 7);
+        placeFinder(N - 7, 0);
+
+        if (ver.align.length >= 2) {
+          const ac = ver.align[1];
+          for (let r = -2; r <= 2; r++) {
+            for (let c = -2; c <= 2; c++) {
+              const onBorder = Math.abs(r) === 2 || Math.abs(c) === 2;
+              const center = r === 0 && c === 0;
+              setFunc(ac + r, ac + c, onBorder || center);
+            }
+          }
+        }
+
+        for (let i = 8; i < N - 8; i++) {
+          setFunc(6, i, i % 2 === 0);
+          setFunc(i, 6, i % 2 === 0);
+        }
+
+        setFunc(N - 8, 8, 1);
+        for (let i = 0; i < 9; i++) {
+          if (!isFunc[8][i]) setFunc(8, i, 0);
+          if (!isFunc[i][8]) setFunc(i, 8, 0);
+        }
+        for (let i = 0; i < 8; i++) {
+          setFunc(8, N - 1 - i, 0);
+          setFunc(N - 1 - i, 8, 0);
+        }
+
+        const allBits = [];
+        for (const cw of allCodewords) {
+          for (let b = 7; b >= 0; b--) allBits.push((cw >>> b) & 1);
+        }
+
+        let bitIdx = 0;
+        let upward = true;
+        for (let right = N - 1; right >= 1; right -= 2) {
+          if (right === 6) right = 5;
+          for (let vert = 0; vert < N; vert++) {
+            const r = upward ? N - 1 - vert : vert;
+            for (let j = 0; j < 2; j++) {
+              const c = right - j;
+              if (!isFunc[r][c]) {
+                const rawBit = bitIdx < allBits.length ? allBits[bitIdx++] : 0;
+                const mask = (r + c) % 2 === 0 ? 1 : 0;
+                modules[r][c] = rawBit ^ mask;
+              }
+            }
+          }
+          upward = !upward;
+        }
+
+        const fmt = 0x77C4;
+        for (let i = 0; i <= 5; i++) setFunc(8, i, (fmt >>> (14 - i)) & 1);
+        setFunc(8, 7, (fmt >>> 8) & 1);
+        setFunc(8, 8, (fmt >>> 7) & 1);
+        setFunc(7, 8, (fmt >>> 6) & 1);
+        for (let i = 0; i <= 5; i++) setFunc(5 - i, 8, (fmt >>> i) & 1);
+
+        for (let i = 0; i <= 7; i++) setFunc(N - 1 - i, 8, (fmt >>> (14 - i)) & 1);
+        for (let i = 0; i <= 6; i++) setFunc(8, N - 7 + i, (fmt >>> (6 - i)) & 1);
+
+        return modules;
+      }
+
+      function computeReedSolomon(data, eccLen) {
+        const gfMul = (x, y) => {
+          let z = 0;
+          for (let i = 7; i >= 0; i--) {
+            z = (z << 1) ^ ((z >>> 7) * 0x11D);
+            z ^= ((y >>> i) & 1) * x;
+          }
+          return z;
+        };
+        let gen = [1];
+        let root = 1;
+        for (let i = 0; i < eccLen; i++) {
+          const next = new Array(gen.length + 1).fill(0);
+          for (let j = 0; j < gen.length; j++) {
+            next[j] ^= gen[j];
+            next[j + 1] ^= gfMul(gen[j], root);
+          }
+          gen = next;
+          root = gfMul(root, 2);
+        }
+        const rem = new Array(eccLen).fill(0);
+        for (const b of data) {
+          const factor = b ^ rem.shift();
+          rem.push(0);
+          for (let i = 0; i < eccLen; i++) {
+            rem[i] ^= gfMul(gen[i + 1], factor);
+          }
+        }
+        return rem;
+      }
+
+      // ---------------------------------------------------------------------
+      // 6. TOASTS, URL PARAMS (?table=1..6 & ?staff=1) & ROLE SEPARATION
+      // ---------------------------------------------------------------------
+      function showToast(message, tone = 'orange') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const toast = document.createElement('div');
+        toast.className = `toast-msg ${tone}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateX(12px)';
+          setTimeout(() => toast.remove(), 260);
+        }, 3200);
+      }
+
+      function parseUrlParams() {
+        const params = new URLSearchParams(window.location.search);
+        const tableParam = parseInt(params.get('table'), 10);
+        const key = (params.get('key') || '').slice(0, 64);
+
+        if (!isNaN(tableParam) && tableParam >= 1 && tableParam <= 6) {
+          uiState.selectedTable = tableParam;
+          uiState.tableKey = key;
+          uiState.isTableLockedByQR = !!key;
+          uiState.isOwnerAuthenticated = false;
+          uiState.currentView = 'customer';
+          return;
+        }
+        if (params.get('staff') === '1') {
+          setTimeout(openOwnerLoginModal, 120);
+        }
+      }
+
+      function openOwnerLoginModal() {
+        if (uiState.isOwnerAuthenticated) {
+          switchView('staff');
+          return;
+        }
+        const pinInput = document.getElementById('owner-pin-input');
+        if (pinInput) pinInput.value = '';
+        document.getElementById('owner-login-modal').classList.remove('hidden');
+        setTimeout(() => pinInput && pinInput.focus(), 60);
+      }
+
+      function closeOwnerLoginModal() {
+        document.getElementById('owner-login-modal').classList.add('hidden');
+      }
+
+      function switchView(view) {
+        if (view === 'staff' && !uiState.isOwnerAuthenticated) {
+          openOwnerLoginModal();
+          return;
+        }
+        uiState.currentView = view;
+
+        const header = document.getElementById('app-header');
+        const custView = document.getElementById('view-customer');
+        const staffView = document.getElementById('view-staff');
+        const headerCustPill = document.getElementById('header-customer-pill');
+        const headerOwnerCtrl = document.getElementById('header-owner-controls');
+        const footerOwnerBtn = document.getElementById('footer-owner-btn');
+        const roleTag = document.getElementById('header-role-tag');
+        const subtitle = document.getElementById('header-subtitle');
+
+        if (view === 'customer') {
+          header.classList.remove('staff-mode-header');
+          custView.classList.remove('hidden');
+          staffView.classList.add('hidden');
+          headerCustPill.classList.remove('hidden');
+          headerOwnerCtrl.classList.add('hidden');
+          footerOwnerBtn.classList.remove('hidden');
+          roleTag.innerHTML = '&#2358;&#2381;&#2352;&#2368; &#2352;&#2366;&#2350; &#2342;&#2370;&#2340;';
+          subtitle.innerHTML = 'Jai Bajrang Bali &#8226; Authentic Desi Rasoi &amp; Table Ordering';
+        } else {
+          header.classList.add('staff-mode-header');
+          custView.classList.add('hidden');
+          staffView.classList.remove('hidden');
+          headerCustPill.classList.add('hidden');
+          headerOwnerCtrl.classList.remove('hidden');
+          footerOwnerBtn.classList.add('hidden');
+          roleTag.textContent = 'OWNER & STAFF';
+          subtitle.innerHTML = 'Rasoi Operations &#8226; Live Orders, Menu &amp; 6-Table QR Manager';
+        }
+        renderAll();
+      }
+
+      function switchStaffTab(tab) {
+        uiState.staffSubTab = tab;
+        document.querySelectorAll('[data-staff-tab]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.staffTab === tab);
+        });
+
+        ['orders', 'qr', 'menu', 'reviews', 'firebase'].forEach(t => {
+          const sec = document.getElementById(`staff-section-${t}`);
+          if (sec) sec.classList.toggle('hidden', t !== tab);
+        });
+        renderStaffDashboard();
+      }
+
+      // ---------------------------------------------------------------------
+      // 7. POST-ORDER GST BILL RECEIPT MODAL (CGST 2.5% + SGST 2.5%)
+      // ---------------------------------------------------------------------
+      function openBillModal(orderId) {
+        const ord = appState.orders.find(o => o.id === orderId);
+        if (!ord) return;
+        uiState.activeBillOrderId = orderId;
+
+        const tbl = getTable(ord.tableId);
+        const breakdown = computeBillBreakdown(ord.subtotal);
+        const container = document.getElementById('bill-receipt-content');
+
+        container.innerHTML = `
+          <div class="receipt-center">
+            <div style="font-size:11px; font-weight:800; color:var(--dhaba-terracotta); text-transform:uppercase;">
+              &#128681; Jai Bajrang Bali &#128681;
+            </div>
+            <div class="font-display" style="font-size:17px; font-weight:800; color:var(--dhaba-wood);">
+              HANUMAN DHABA
+            </div>
+            <div style="font-size:11px; color:var(--dhaba-muted);">
+              Pure Desi Rasoi &#8226; GSTIN: 08AABCH1080K1Z5
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:8px; color:var(--dhaba-muted);">
+            <span>Bill No: <strong style="color:var(--dhaba-wood);">${escapeHtml(ord.id)}</strong></span>
+            <span>${tbl.icon} Table ${tbl.id} (${escapeHtml(tbl.name)})</span>
+          </div>
+          <div style="font-size:11px; color:var(--dhaba-muted); margin-bottom:10px;">
+            Time: ${escapeHtml(ord.createdAt)}
+          </div>
+
+          <div style="border-top:1px dashed #E5E7EB; border-bottom:1px dashed #E5E7EB; padding:6px 0; margin-bottom:10px;">
+            ${ord.items.map(it => `
+              <div class="receipt-line">
+                <span>${it.qty}&times; ${escapeHtml(it.name)}</span>
+                <strong>${formatRupees((Number(it.price) || 0) * (Number(it.qty) || 1))}</strong>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="receipt-line" style="color:var(--dhaba-muted);">
+            <span>Subtotal</span>
+            <strong>${formatRupees(breakdown.subtotal)}</strong>
+          </div>
+          <div class="receipt-line" style="color:var(--dhaba-muted);">
+            <span>CGST (2.5%)</span>
+            <strong>${formatRupees(breakdown.cgst)}</strong>
+          </div>
+          <div class="receipt-line" style="color:var(--dhaba-muted);">
+            <span>SGST (2.5%)</span>
+            <strong>${formatRupees(breakdown.sgst)}</strong>
+          </div>
+          <div class="receipt-line" style="margin-top:6px; padding-top:8px; border-top:1.5px solid var(--dhaba-wood); font-size:14px; font-weight:800; color:var(--dhaba-wood);">
+            <span>Grand Total (Incl. GST)</span>
+            <span style="color:var(--dhaba-saffron-dark);">${formatRupees(breakdown.total)}</span>
+          </div>
+
+          <div style="margin-top:10px; text-align:center; font-size:11px; color:var(--dhaba-muted);">
+            Atithi Devo Bhava &#8226; Thank You for Dining at Hanuman Dhaba!
+          </div>
+        `;
+
+        document.getElementById('bill-modal').classList.remove('hidden');
+      }
+
+      function closeBillModal() {
+        document.getElementById('bill-modal').classList.add('hidden');
+      }
+
+      function buildPlainTextBill(ord) {
+        const tbl = getTable(ord.tableId);
+        const b = computeBillBreakdown(ord.subtotal);
+        const lines = [
+          '========================================',
+          '          HANUMAN DHABA (GST BILL)      ',
+          '      Jai Bajrang Bali * Pure Desi Rasoi',
+          '========================================',
+          `Bill ID : ${ord.id}`,
+          `Table   : Table ${tbl.id} (${tbl.name})`,
+          `Time    : ${ord.createdAt}`,
+          '----------------------------------------',
+          ...ord.items.map(i => `${i.qty}x ${i.name} = Rs.${((Number(i.price) || 0) * (Number(i.qty) || 1)).toFixed(2)}`),
+          '----------------------------------------',
+          `Subtotal   : Rs.${b.subtotal.toFixed(2)}`,
+          `CGST (2.5%): Rs.${b.cgst.toFixed(2)}`,
+          `SGST (2.5%): Rs.${b.sgst.toFixed(2)}`,
+          `Total Paid : Rs.${b.total.toFixed(2)}`,
+          '========================================',
+          'Atithi Devo Bhava * Dhanyavaad!'
+        ];
+        return lines.join('\n');
+      }
+
+      function downloadActiveBillText() {
+        const ord = appState.orders.find(o => o.id === uiState.activeBillOrderId);
+        if (!ord) return;
+        const text = buildPlainTextBill(ord);
+        const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${ord.id}-Hanuman-Dhaba-Bill.txt`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 500);
+        showToast(`Downloaded GST bill for ${ord.id}`, 'emerald');
+      }
+
+      // ---------------------------------------------------------------------
+      // 8. CUSTOMER PORTAL RENDERING & ORDER / REVIEW LOGIC
+      // ---------------------------------------------------------------------
+      function renderCustomerPortal() {
+        const tbl = getTable(uiState.selectedTable);
+        document.getElementById('header-table-badge').innerHTML = `Table ${tbl.id} &#8226; ${escapeHtml(tbl.name)}`;
+        document.getElementById('cart-table-subtitle').innerHTML = `Assigned to Table ${tbl.id} &#8226; ${escapeHtml(tbl.name)}`;
+
+        const selector = document.getElementById('customer-table-selector');
+        const selectorHeader = document.getElementById('table-selector-header');
+        const qrBanner = document.getElementById('qr-locked-banner');
+
+        if (uiState.isTableLockedByQR) {
+          selector.classList.add('hidden');
+          selectorHeader.classList.add('hidden');
+          qrBanner.classList.remove('hidden');
+          document.getElementById('qr-locked-title').innerHTML = `QR Verified: Table ${tbl.id} &#8226; ${escapeHtml(tbl.name)}`;
+          document.getElementById('customer-hero-title').textContent = `Swagatam to Table ${tbl.id} (${tbl.name})!`;
+        } else {
+          selector.classList.remove('hidden');
+          selectorHeader.classList.remove('hidden');
+          qrBanner.classList.add('hidden');
+          document.getElementById('customer-hero-title').textContent = 'Swagatam! Select Your Table & Order Fresh';
+          document.getElementById('selected-table-indicator').innerHTML = `Table ${tbl.id} &#8226; ${escapeHtml(tbl.name)}`;
+
+          selector.innerHTML = TABLES.map(t => {
+            const isSelected = t.id === uiState.selectedTable;
+            const hasOrder = appState.orders.some(o => o.tableId === t.id && o.status !== 'completed');
+            return `
+              <button type="button" data-select-table="${t.id}" class="table-btn ${isSelected ? 'selected' : ''}">
+                <div style="display:flex; align-items:center; justify-content:space-between; font-size:12px;">
+                  <span>${t.icon} T-${t.id}</span>
+                  ${hasOrder ? '<span style="width:7px; height:7px; border-radius:999px; background:#34D399;"></span>' : ''}
+                </div>
+                <div style="font-size:11px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(t.name)}</div>
+              </button>
+            `;
+          }).join('');
+        }
+
+        renderCustomerLiveTracker();
+        renderCategoryTabs();
+        renderCustomerMenu();
+        renderCustomerCart();
+        renderCustomerPublicReviews();
+      }
+
+      function renderCustomerLiveTracker() {
+        const tracker = document.getElementById('customer-live-tracker');
+        const tableOrders = appState.orders.filter(o => o.tableId === uiState.selectedTable);
+        if (!tableOrders.length) {
+          tracker.classList.add('hidden');
+          return;
+        }
+
+        tracker.classList.remove('hidden');
+        const tbl = getTable(uiState.selectedTable);
+        const statusMeta = {
+          new: { label: 'Order Received by Kitchen', bg: '#FFEDD5', color: '#9A3412', step: 1 },
+          cooking: { label: 'Being Prepared in Kitchen', bg: '#FEF3C7', color: '#92400E', step: 2 },
+          served: { label: 'Served Hot at Your Table!', bg: '#DCFCE7', color: '#166534', step: 3 },
+          completed: { label: 'Bill Settled &#8226; Dhanyavaad!', bg: '#F3F4F6', color: '#374151', step: 4 }
+        };
+
+        tracker.innerHTML = `
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+            <h3 class="font-display" style="font-size:18px; font-weight:800; color:var(--dhaba-wood);">
+              &#128293; Live Order &amp; GST Bill &#8226; Table ${tbl.id} (${escapeHtml(tbl.name)})
+            </h3>
+            <button type="button" data-open-review="1" class="btn btn-marigold btn-sm">
+              &#11088; Rate Food &amp; Leave Review
+            </button>
+          </div>
+          <div class="tracker-grid">
+            ${tableOrders.slice(0, 4).map(ord => {
+              const meta = statusMeta[ord.status] || statusMeta.new;
+              const b = computeBillBreakdown(ord.subtotal);
+              return `
+                <div class="tracker-order-box">
+                  <div>
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
+                      <strong style="font-size:12px; color:var(--dhaba-wood);">${escapeHtml(ord.id)} &#8226; ${formatRupees(b.total)}</strong>
+                      <span style="padding:2px 9px; border-radius:999px; font-size:11px; font-weight:800; background:${meta.bg}; color:${meta.color};">
+                        ${meta.label}
+                      </span>
+                    </div>
+                    <div style="font-size:12px; color:var(--dhaba-ink);">
+                      ${ord.items.map(i => `${i.qty}&times; ${escapeHtml(i.name)}`).join(', ')}
+                    </div>
+                    <div style="font-size:11px; color:var(--dhaba-muted); margin-top:4px;">
+                      Sub: ${formatRupees(b.subtotal)} &#8226; CGST 2.5%: ${formatRupees(b.cgst)} &#8226; SGST 2.5%: ${formatRupees(b.sgst)}
+                    </div>
+                  </div>
+                  <div>
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:4px;">
+                      <button type="button" data-open-bill="${escapeHtml(ord.id)}" class="btn btn-outline btn-sm">
+                        &#129534; View GST Bill
+                      </button>
+                      <button type="button" data-open-review="1" class="btn btn-marigold btn-sm">
+                        &#11088; Review
+                      </button>
+                    </div>
+                    <div class="progress-track">
+                      <div class="progress-fill" style="width:${meta.step * 25}%;"></div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      function renderCategoryTabs() {
+        const container = document.getElementById('category-tabs');
+        container.innerHTML = CATEGORIES.map(cat => {
+          const active = uiState.selectedCategory === cat;
+          return `
+            <button type="button" data-category="${escapeHtml(cat)}" class="cat-tab ${active ? 'active' : ''}">
+              ${escapeHtml(cat)}
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderCustomerMenu() {
+        const grid = document.getElementById('customer-menu-grid');
+        const query = (document.getElementById('menu-search').value || '').trim().toLowerCase();
+
+        const filtered = appState.menu.filter(dish => {
+          if (uiState.selectedCategory !== 'All' && dish.category !== uiState.selectedCategory) return false;
+          if (uiState.jainOnly && dish.diet !== 'jain') return false;
+          if (query && !dish.name.toLowerCase().includes(query) && !dish.desc.toLowerCase().includes(query)) return false;
+          return true;
+        });
+
+        if (!filtered.length) {
+          grid.innerHTML = `
+            <div class="card-surface" style="grid-column:1/-1; padding:32px; text-align:center;">
+              <div style="font-size:28px; margin-bottom:6px;">&#127858;</div>
+              <strong style="color:var(--dhaba-wood);">No dishes match your filter.</strong>
+              <p style="font-size:12px; color:var(--dhaba-muted); margin-top:4px;">Try switching categories or clearing your search.</p>
+            </div>
+          `;
+          return;
+        }
+
+        grid.innerHTML = filtered.map(dish => {
+          const qty = uiState.cart[dish.id] || 0;
+          const soldOut = !dish.available;
+          const isJain = dish.diet === 'jain';
+          const badgeHtml = dish.badge ? `<span style="margin-right:4px;">${escapeHtml(dish.badge)}</span>` : '';
+          return `
+            <article class="dish-card ${soldOut ? 'sold-out' : ''}">
+              <div>
+                <div class="dish-art-box">
+                  ${renderDishIllustrationSVG(dish.art, dish.name)}
+                  <span class="dish-cat-pill">${escapeHtml(dish.category)}</span>
+                  <span class="dish-diet-pill ${isJain ? 'diet-jain' : 'diet-veg'}">
+                    ${isJain ? '&#128992; JAIN / VEG' : '&#128994; PURE VEG'}
+                  </span>
+                  ${soldOut ? '<div class="sold-out-overlay"><span class="sold-out-tag">Sold Out Today</span></div>' : ''}
+                </div>
+                <div class="dish-body">
+                  <div class="dish-title-row">
+                    <h4 class="font-display dish-name">${badgeHtml}${escapeHtml(dish.name)}</h4>
+                    <span class="dish-price">&#8377;${Number(dish.price) || 0}</span>
+                  </div>
+                  <p class="dish-desc">${escapeHtml(dish.desc)}</p>
+                </div>
+              </div>
+
+              <div class="dish-footer">
+                <span style="font-size:11px; font-weight:700; color:var(--dhaba-terracotta);">Freshly Prepared</span>
+                ${
+                  soldOut
+                    ? '<span style="font-size:12px; font-weight:800; color:#B91C1C;">Unavailable</span>'
+                    : qty === 0
+                      ? `<button type="button" data-cart-add="${escapeHtml(dish.id)}" class="btn btn-marigold btn-sm">+ Add to Thali</button>`
+                      : `<div class="qty-stepper">
+                          <button type="button" data-cart-dec="${escapeHtml(dish.id)}" class="qty-btn">&#8722;</button>
+                          <strong style="font-size:12px; min-width:16px; text-align:center;">${qty}</strong>
+                          <button type="button" data-cart-add="${escapeHtml(dish.id)}" class="qty-btn plus">+</button>
+                        </div>`
+                }
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      function renderCustomerCart() {
+        const list = document.getElementById('cart-items-list');
+        const entries = Object.entries(uiState.cart)
+          .map(([id, qty]) => ({ dish: appState.menu.find(d => d.id === id), qty }))
+          .filter(x => x.dish && x.qty > 0);
+
+        const totalQty = entries.reduce((sum, x) => sum + x.qty, 0);
+        document.getElementById('cart-count-badge').textContent = `${totalQty} ${totalQty === 1 ? 'Item' : 'Items'}`;
+
+        if (!entries.length) {
+          list.innerHTML = `
+            <div style="text-align:center; padding:24px 12px; background:var(--dhaba-cream); border:1.5px dashed #F59E0B; border-radius:12px;">
+              <div style="font-size:24px; margin-bottom:4px;">&#127869;&#65039;</div>
+              <strong style="font-size:12px; color:var(--dhaba-wood);">Your Thali is empty</strong>
+              <p style="font-size:11px; color:var(--dhaba-muted); margin-top:3px;">
+                Add dishes from the menu to order for Table ${uiState.selectedTable}.
+              </p>
+            </div>
+          `;
+          document.getElementById('cart-subtotal').innerHTML = '&#8377;0.00';
+          document.getElementById('cart-cgst').innerHTML = '&#8377;0.00';
+          document.getElementById('cart-sgst').innerHTML = '&#8377;0.00';
+          document.getElementById('cart-total').innerHTML = '&#8377;0.00';
+          return;
+        }
+
+        let subtotal = 0;
+        list.innerHTML = entries.map(({ dish, qty }) => {
+          const price = Number(dish.price) || 0;
+          const lineTotal = price * qty;
+          subtotal += lineTotal;
+          return `
+            <div class="cart-item-row">
+              <div style="min-width:0;">
+                <div style="font-size:12px; font-weight:800; color:var(--dhaba-wood); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                  ${escapeHtml(dish.name)}
+                </div>
+                <div style="font-size:11px; color:var(--dhaba-muted);">
+                  &#8377;${price} &times; ${qty} = <strong style="color:var(--dhaba-saffron-dark);">&#8377;${lineTotal}</strong>
+                </div>
+              </div>
+              <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                <button type="button" data-cart-dec="${escapeHtml(dish.id)}" class="qty-btn" style="background:#FFF; color:var(--dhaba-wood); border:1px solid #F59E0B;">&#8722;</button>
+                <strong style="font-size:12px; width:16px; text-align:center;">${qty}</strong>
+                <button type="button" data-cart-add="${escapeHtml(dish.id)}" class="qty-btn plus">+</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const b = computeBillBreakdown(subtotal);
+        document.getElementById('cart-subtotal').innerHTML = formatRupees(b.subtotal);
+        document.getElementById('cart-cgst').innerHTML = formatRupees(b.cgst);
+        document.getElementById('cart-sgst').innerHTML = formatRupees(b.sgst);
+        document.getElementById('cart-total').innerHTML = formatRupees(b.total);
+      }
+
+      async function placeCustomerOrder() {
+        const items = Object.entries(uiState.cart)
+          .map(([dishId, qty]) => ({ dishId, qty }))
+          .filter(x => x.qty > 0);
+        if (!items.length) {
+          showToast('Please add at least one dish to your Thali first!', 'orange');
+          return;
+        }
+        const btn = document.getElementById('place-order-btn');
+        btn.disabled = true;
+        try {
+          const r = await api('POST', '/api/orders', {
+            table: uiState.selectedTable,
+            key: uiState.tableKey,
+            items,
+            notes: (document.getElementById('order-notes').value || '').trim()
+          });
+          uiState.cart = {};
+          document.getElementById('order-notes').value = '';
+          if (!appState.orders.some(o => o.id === r.order.id)) appState.orders.unshift(normalizeOrder(r.order));
+          renderAll();
+          showToast(`Order ${r.order.id} sent to the kitchen! GST Bill ready.`, 'emerald');
+          openBillModal(r.order.id);
+        } catch (err) {
+          showToast(err.message, 'red');
+        } finally {
+          updateOrderGate();
+        }
+      }
+
+      function renderCustomerPublicReviews() {
+        const container = document.getElementById('customer-public-reviews');
+        if (!container) return;
+
+        container.innerHTML = appState.reviews.slice(0, 6).map(rev => {
+          const tbl = getTable(rev.tableId);
+          const stars = '&#9733;'.repeat(Math.min(5, Math.max(1, Number(rev.taste) || 5)));
+          return `
+            <div class="review-tile">
+              <div>
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:4px;">
+                  <span style="font-size:11px; font-weight:800; color:var(--dhaba-terracotta);">
+                    ${tbl.icon} Table ${tbl.id} (${escapeHtml(tbl.name)})
+                  </span>
+                  <span style="color:#D97706; font-size:12px; font-weight:800;">${stars}</span>
+                </div>
+                <p style="font-size:12px; color:var(--dhaba-ink); font-style:italic;">
+                  &#8220;${escapeHtml(rev.comment)}&#8221;
+                </p>
+              </div>
+              <div style="padding-top:6px; border-top:1px solid #FDE68A; display:flex; justify-content:space-between; font-size:11px; color:var(--dhaba-muted);">
+                <strong style="color:var(--dhaba-wood);">&#8212; ${escapeHtml(rev.guestName)}</strong>
+                <span>${escapeHtml(rev.timestamp)}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // ---------------------------------------------------------------------
+      // 9. POST-ORDER REVIEW MODAL
+      // ---------------------------------------------------------------------
+      function openReviewModal() {
+        closeBillModal();
+        const tbl = getTable(uiState.selectedTable);
+        document.getElementById('review-modal-table-label').innerHTML = `Dining at Table ${tbl.id} &#8226; ${escapeHtml(tbl.name)}`;
+        uiState.reviewRatings = { taste: 5, service: 5, ambiance: 5 };
+        renderReviewStars();
+        document.getElementById('review-modal').classList.remove('hidden');
+      }
+
+      function closeReviewModal() {
+        document.getElementById('review-modal').classList.add('hidden');
+      }
+
+      function renderReviewStars() {
+        ['taste', 'service', 'ambiance'].forEach(aspect => {
+          const el = document.getElementById(`star-group-${aspect}`);
+          if (!el) return;
+          const val = uiState.reviewRatings[aspect];
+          el.innerHTML = [1, 2, 3, 4, 5].map(num => `
+            <button type="button" data-star-aspect="${aspect}" data-star-val="${num}"
+              class="star-btn ${num <= val ? 'lit' : ''}">&#9733;</button>
+          `).join('');
+        });
+      }
+
+      // ---------------------------------------------------------------------
+      // 10. SEPARATE OWNER / STAFF DASHBOARD & 6-TABLE QR GENERATOR
+      // ---------------------------------------------------------------------
+      function renderStaffDashboard() {
+        const activeOrders = appState.orders.filter(o => o.status !== 'completed');
+        const newCount = appState.orders.filter(o => o.status === 'new').length;
+        const occupiedTableIds = new Set(activeOrders.map(o => o.tableId));
+        const totalSales = appState.orders.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
+
+        const badge = document.getElementById('staff-pending-badge');
+        if (newCount > 0) {
+          badge.textContent = String(newCount);
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+
+        document.getElementById('kpi-active-orders').textContent = String(activeOrders.length);
+        document.getElementById('kpi-occupied-tables').textContent = `${occupiedTableIds.size} / 6`;
+        document.getElementById('kpi-revenue').innerHTML = `&#8377;${Math.round(totalSales)}`;
+        document.getElementById('reviews-count-tab').textContent = String(appState.reviews.length);
+
+        const tablesGrid = document.getElementById('staff-tables-grid');
+        tablesGrid.innerHTML = TABLES.map(t => {
+          const tOrders = activeOrders.filter(o => o.tableId === t.id);
+          const isOccupied = tOrders.length > 0;
+          const isFiltered = uiState.staffTableFilter === t.id;
+          const tableBill = tOrders.reduce((s, o) => s + (Number(o.total) || 0), 0);
+
+          return `
+            <button type="button" data-staff-filter-table="${t.id}"
+              class="floor-table-card ${isFiltered ? 'filtered' : isOccupied ? 'occupied' : ''}">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:4px;">
+                <strong style="font-size:12px; color:var(--dhaba-wood);">${t.icon} Table ${t.id}</strong>
+                <span style="padding:2px 7px; border-radius:999px; font-size:10px; font-weight:800; background:${isOccupied ? '#EA580C' : '#DCFCE7'}; color:${isOccupied ? '#FFF' : '#166534'};">
+                  ${isOccupied ? `${tOrders.length} Active` : 'Free'}
+                </span>
+              </div>
+              <div class="font-display" style="font-weight:800; font-size:14px; color:var(--dhaba-ink); margin-top:4px;">
+                ${escapeHtml(t.name)}
+              </div>
+              <div style="font-size:11px; color:var(--dhaba-muted); margin-top:2px;">
+                ${isOccupied ? `Running Bill: ${formatRupees(tableBill)}` : 'Ready for Guests'}
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        const filterBanner = document.getElementById('staff-filter-banner');
+        if (uiState.staffTableFilter) {
+          const ft = getTable(uiState.staffTableFilter);
+          filterBanner.classList.remove('hidden');
+          document.getElementById('staff-filter-label').textContent = `Showing Table ${ft.id} (${ft.name})`;
+        } else {
+          filterBanner.classList.add('hidden');
+        }
+
+        const ordersBoard = document.getElementById('staff-orders-board');
+        const displayedOrders = uiState.staffTableFilter
+          ? appState.orders.filter(o => o.tableId === uiState.staffTableFilter)
+          : appState.orders;
+
+        if (!displayedOrders.length) {
+          ordersBoard.innerHTML = `
+            <div class="card-surface" style="grid-column:1/-1; padding:32px; text-align:center;">
+              <div style="font-size:28px; margin-bottom:6px;">&#129684;</div>
+              <strong style="color:var(--dhaba-wood);">No orders in this queue right now.</strong>
+            </div>
+          `;
+        } else {
+          ordersBoard.innerHTML = displayedOrders.map(ord => {
+            const tbl = getTable(ord.tableId);
+            const b = computeBillBreakdown(ord.subtotal);
+            const statusConfig = {
+              new: { label: 'NEW ORDER', headClass: 'ticket-new', nextStatus: 'cooking', nextLabel: '&#128293; Start Preparing' },
+              cooking: { label: 'PREPARING', headClass: 'ticket-cooking', nextStatus: 'served', nextLabel: '&#127869;&#65039; Mark Served' },
+              served: { label: 'SERVED', headClass: 'ticket-served', nextStatus: 'completed', nextLabel: '&#128176; Settle Bill' },
+              completed: { label: 'BILL SETTLED', headClass: 'ticket-completed', nextStatus: null, nextLabel: null }
+            };
+            const cfg = statusConfig[ord.status] || statusConfig.new;
+
+            return `
+              <div class="order-ticket ${ord.status === 'new' ? 'is-new live-pulse' : ''}">
+                <div>
+                  <div class="ticket-head ${cfg.headClass}">
+                    <div>
+                      <div style="font-size:12px; font-weight:800;">
+                        ${tbl.icon} TABLE ${tbl.id} &#8226; ${escapeHtml(tbl.name.toUpperCase())}
+                      </div>
+                      <div style="font-size:10px; opacity:0.9;">
+                        ${escapeHtml(ord.id)} &#8226; ${escapeHtml(ord.createdAt)}
+                      </div>
+                    </div>
+                    <span style="padding:2px 8px; border-radius:6px; background:rgba(0,0,0,0.28); font-size:10px; font-weight:800;">
+                      ${cfg.label}
+                    </span>
+                  </div>
+
+                  <div class="ticket-body">
+                    ${ord.items.map(it => `
+                      <div class="ticket-item-row">
+                        <strong style="color:var(--dhaba-ink);">${it.qty}&times; ${escapeHtml(it.name)}</strong>
+                        <span style="color:var(--dhaba-muted);">&#8377;${(Number(it.price) || 0) * (Number(it.qty) || 1)}</span>
+                      </div>
+                    `).join('')}
+                    <div style="margin-top:8px; font-size:11px; color:var(--dhaba-muted);">
+                      CGST 2.5%: ${formatRupees(b.cgst)} &#8226; SGST 2.5%: ${formatRupees(b.sgst)}
+                    </div>
+                    ${ord.notes ? `<div class="ticket-note"><strong>Note:</strong> ${escapeHtml(ord.notes)}</div>` : ''}
+                  </div>
+                </div>
+
+                <div class="ticket-foot">
+                  <div>
+                    <div style="font-size:10px; color:var(--dhaba-muted);">Incl. CGST &amp; SGST</div>
+                    <strong style="font-size:14px; color:var(--dhaba-wood);">${formatRupees(b.total)}</strong>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:6px;">
+                    <button type="button" data-open-bill="${escapeHtml(ord.id)}" class="btn btn-outline btn-sm">
+                      &#129534; Bill
+                    </button>
+                    ${
+                      cfg.nextStatus
+                        ? `<button type="button" data-advance-order="${escapeHtml(ord.id)}" data-next-status="${cfg.nextStatus}" class="btn btn-wood btn-sm">
+                            ${cfg.nextLabel}
+                          </button>`
+                        : '<span style="font-size:12px; font-weight:800; color:#15803D;">Paid</span>'
+                    }
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        renderStaffMenuList();
+
+        const reviewsGrid = document.getElementById('staff-reviews-grid');
+        reviewsGrid.innerHTML = appState.reviews.map(rev => {
+          const tbl = getTable(rev.tableId);
+          return `
+            <div class="review-tile">
+              <div>
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:6px;">
+                  <span style="padding:2px 9px; border-radius:999px; background:#FFEDD5; color:#9A3412; font-size:11px; font-weight:800;">
+                    ${tbl.icon} Table ${tbl.id} (${escapeHtml(tbl.name)})
+                  </span>
+                  <span style="font-size:11px; color:var(--dhaba-muted);">${escapeHtml(rev.timestamp)}</span>
+                </div>
+                <p style="font-size:12px; color:var(--dhaba-ink); font-style:italic;">
+                  &#8220;${escapeHtml(rev.comment)}&#8221;
+                </p>
+              </div>
+              <div style="padding-top:8px; border-top:1px solid #FDE68A; display:flex; justify-content:space-between; font-size:11px;">
+                <strong style="color:var(--dhaba-wood);">&#8212; ${escapeHtml(rev.guestName)}</strong>
+                <span style="color:#D97706; font-weight:800;">Taste ${'&#9733;'.repeat(Math.min(5, Math.max(1, Number(rev.taste) || 5)))}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        if (uiState.staffSubTab === 'qr') {
+          renderTableQrCards();
+        }
+        if (uiState.staffSubTab === 'firebase') {
+          const savedCfg = loadSavedFirebaseConfig();
+          const inputEl = document.getElementById('fb-config-input');
+          if (inputEl && savedCfg && !inputEl.value.trim()) {
+            inputEl.value = JSON.stringify(savedCfg, null, 2);
+          }
+          updateSyncStatusBadge();
+        }
+      }
+
+      function renderStaffMenuList() {
+        const list = document.getElementById('staff-menu-list');
+        document.getElementById('staff-menu-total').textContent = `${appState.menu.length} Dishes`;
+
+        list.innerHTML = appState.menu.map(dish => {
+          const badgeHtml = dish.badge ? `<span style="margin-right:4px;">${escapeHtml(dish.badge)}</span>` : '';
+          return `
+            <div class="inventory-item">
+              <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                <div style="width:62px; height:46px; border-radius:8px; overflow:hidden; flex-shrink:0; border:1px solid #F59E0B;">
+                  ${renderDishIllustrationSVG(dish.art, dish.name)}
+                </div>
+                <div style="min-width:0;">
+                  <div style="display:flex; align-items:center; gap:5px;">
+                    <span style="font-size:11px;">${dish.diet === 'jain' ? '&#128992;' : '&#128994;'}</span>
+                    <strong style="font-size:13px; color:var(--dhaba-wood); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                      ${badgeHtml}${escapeHtml(dish.name)}
+                    </strong>
+                  </div>
+                  <div style="font-size:11px; color:var(--dhaba-muted);">
+                    ${escapeHtml(dish.category)} &#8226; <strong style="color:var(--dhaba-saffron-dark);">&#8377;${Number(dish.price) || 0}</strong>
+                  </div>
+                </div>
+              </div>
+
+              <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                <button type="button" data-toggle-dish="${escapeHtml(dish.id)}" class="btn btn-sm"
+                  style="background:${dish.available ? '#DCFCE7' : '#FEE2E2'}; color:${dish.available ? '#166534' : '#991B1B'}; border:1px solid ${dish.available ? '#22C55E' : '#EF4444'};">
+                  ${dish.available ? '&#10003; In Stock' : '&#10005; Sold Out'}
+                </button>
+                <button type="button" data-delete-dish="${escapeHtml(dish.id)}" title="Remove Dish"
+                  style="padding:6px 8px; border-radius:8px; color:#78716C; font-size:14px;">
+                  &#128465;&#65039;
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function getTableQrUrl(tableId) {
+        const t = appState.tables.find(x => x.id === Number(tableId));
+        return `${window.location.origin}/?table=${tableId}&key=${t && t.key ? t.key : ''}`;
+      }
+
+      function enabledNow(id) {
+        const t = appState.tables.find(x => x.id === id);
+        return !!(t && t.enabled);
+      }
+
+      function renderTableQrCards() {
+        const container = document.getElementById('print-qr-sheet');
+        if (!container) return;
+
+        container.innerHTML = TABLES.map(t => {
+          const url = getTableQrUrl(t.id);
+          return `
+            <div class="qr-tent-card">
+              <div class="qr-tent-head">
+                <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color:#FCD34D; font-weight:800;">
+                  &#128681; Jai Bajrang Bali &#8226; Hanuman Dhaba
+                </div>
+                <h4 class="font-display" style="font-size:21px; font-weight:800; color:#FDE68A; margin-top:4px;">
+                  ${t.icon} TABLE ${t.id} &#8226; ${escapeHtml(t.name.toUpperCase())}
+                </h4>
+                <p style="font-size:11px; color:rgba(254,243,199,0.88); margin-top:3px;">
+                  Scan with Phone Camera for Photo Menu, GST Bill &amp; Review
+                </p>
+              </div>
+
+              <div class="qr-tent-body">
+                <div class="qr-frame">
+                  ${generateRealQrSvg(url, 166)}
+                </div>
+                <span style="margin-top:12px; display:inline-block; padding:4px 12px; border-radius:999px; background:#FFEDD5; color:#9A3412; border:1px solid #FB923C; font-size:11px; font-weight:800;">
+                  ${enabledNow(t.id) ? 'ORDERING ENABLED' : 'ORDERING DISABLED'} &#8226; Table ${t.id} (${escapeHtml(t.name)})
+                </span>
+                <p style="font-size:10px; color:var(--dhaba-muted); margin-top:6px; word-break:break-all; max-width:240px;">
+                  ${escapeHtml(url)}
+                </p>
+              </div>
+
+              <div class="no-print qr-tent-actions">
+                <button type="button" data-simulate-scan="${t.id}" class="btn btn-marigold btn-sm">
+                  &#128242; Test Scan as Customer
+                </button>
+                <button type="button" data-copy-qr="${t.id}" class="btn btn-outline btn-sm">
+                  &#128203; Copy Link
+                </button>
+                <button type="button" data-table-enable="${t.id}" class="btn ${enabledNow(t.id) ? 'btn-outline' : 'btn-saffron'} btn-sm">
+                  ${enabledNow(t.id) ? '&#9209; Disable Customer Ordering' : '&#9989; Enable Customer Ordering'}
+                </button>
+                <button type="button" data-table-rotate="${t.id}" class="btn btn-outline btn-sm">
+                  &#128260; New QR Key
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // ---------------------------------------------------------------------
+      // 11. GLOBAL TICKER & MASTER RENDER
+      // ---------------------------------------------------------------------
+      function renderReviewsTicker() {
+        const ticker = document.getElementById('reviews-ticker');
+        const pill = document.getElementById('overall-rating-pill');
+        if (!appState.reviews.length) return;
+
+        const latest = appState.reviews[0];
+        const tbl = getTable(latest.tableId);
+        const avg = (
+          appState.reviews.reduce((s, r) => s + (Number(r.taste) || 5), 0) / appState.reviews.length
+        ).toFixed(1);
+
+        ticker.innerHTML = `&#8220;${escapeHtml(latest.comment)}&#8221; &#8212; Table ${tbl.id} (${escapeHtml(tbl.name)}) ${'&#9733;'.repeat(Math.min(5, Math.max(1, Number(latest.taste) || 5)))}`;
+        pill.innerHTML = `&#9733; ${avg} (${126 + appState.reviews.length})`;
+      }
+
+      function renderAll() {
+        renderReviewsTicker();
+        if (uiState.currentView === 'customer') {
+          renderCustomerPortal();
+        } else {
+          renderStaffDashboard();
+        }
+      }
+
+      // ---------------------------------------------------------------------
+      // 12. DELEGATED EVENT LISTENERS
+      // ---------------------------------------------------------------------
+      function bindEvents() {
+        document.getElementById('brand-emblem-trigger').addEventListener('dblclick', openOwnerLoginModal);
+        document.getElementById('footer-owner-btn').addEventListener('click', openOwnerLoginModal);
+
+        document.getElementById('close-owner-modal-btn').addEventListener('click', closeOwnerLoginModal);
+        document.getElementById('owner-logout-btn').addEventListener('click', async () => {
+          try { await api('POST', '/api/logout'); } catch (err) { /* ignore */ }
+          uiState.isOwnerAuthenticated = false;
+          switchView('customer');
+          connectRealtime();
+          showToast('Exited to Customer-Only View.', 'orange');
+        });
+
+        document.getElementById('owner-login-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const pin = (document.getElementById('owner-pin-input').value || '').trim();
+          try {
+            await api('POST', '/api/login', { pin });
+            document.getElementById('owner-pin-input').value = '';
+            uiState.isOwnerAuthenticated = true;
+            closeOwnerLoginModal();
+            switchView('staff');
+            connectRealtime();
+            showToast('Welcome Owner! Staff & QR Command Center Unlocked.', 'emerald');
+          } catch (err) {
+            showToast(err.message || 'Invalid PIN', 'red');
+          }
+        });
+
+        document.getElementById('close-bill-modal-btn').addEventListener('click', closeBillModal);
+        document.getElementById('print-bill-btn').addEventListener('click', () => {
+          document.body.classList.add('printing-bill');
+          document.body.classList.remove('printing-qr');
+          window.print();
+          setTimeout(() => document.body.classList.remove('printing-bill'), 400);
+        });
+        document.getElementById('download-bill-btn').addEventListener('click', downloadActiveBillText);
+        document.getElementById('bill-to-review-btn').addEventListener('click', openReviewModal);
+
+        document.getElementById('menu-search').addEventListener('input', renderCustomerMenu);
+        document.getElementById('filter-veg-btn').addEventListener('click', () => {
+          uiState.jainOnly = !uiState.jainOnly;
+          document.getElementById('veg-status-text').textContent = uiState.jainOnly ? 'JAIN ONLY' : 'ALL';
+          renderCustomerMenu();
+        });
+
+        document.getElementById('open-review-top-btn').addEventListener('click', openReviewModal);
+        document.getElementById('open-review-bottom-btn').addEventListener('click', openReviewModal);
+        document.getElementById('close-review-modal-btn').addEventListener('click', closeReviewModal);
+        document.getElementById('place-order-btn').addEventListener('click', placeCustomerOrder);
+
+        document.getElementById('customer-review-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const guestName = (document.getElementById('review-guest-name').value || '').trim() || 'Happy Guest';
+          const comment = (document.getElementById('review-comment').value || '').trim();
+          if (!comment) return;
+
+          api('POST', '/api/reviews', {
+            table: uiState.selectedTable,
+            key: uiState.tableKey,
+            guestName,
+            comment,
+            taste: uiState.reviewRatings.taste,
+            service: uiState.reviewRatings.service,
+            ambiance: uiState.reviewRatings.ambiance
+          }).then(() => {
+            document.getElementById('review-guest-name').value = '';
+            document.getElementById('review-comment').value = '';
+            closeReviewModal();
+            showToast('Dhanyavaad! Your blessing & review has been posted.', 'emerald');
+          }).catch(err => showToast(err.message, 'red'));
+        });
+
+        document.getElementById('add-dish-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const g = id => (document.getElementById(id).value || '').trim();
+          api('POST', '/api/owner/menu', {
+            name: g('new-dish-name'), category: g('new-dish-category'), price: parseInt(g('new-dish-price'), 10),
+            diet: g('new-dish-veg'), badge: g('new-dish-badge'), art: g('new-dish-art'), desc: g('new-dish-desc')
+          }).then(() => {
+            e.target.reset();
+            showToast('Dish added to the live customer menu!', 'emerald');
+          }).catch(err => showToast(err.message, 'red'));
+        });
+
+        document.getElementById('toggle-sound-btn').addEventListener('click', (e) => {
+          uiState.soundEnabled = !uiState.soundEnabled;
+          e.currentTarget.innerHTML = uiState.soundEnabled ? '&#128276; Bell Chime: ON' : '&#128277; Bell Chime: OFF';
+          if (uiState.soundEnabled) playTempleChime();
+        });
+
+        document.getElementById('clear-table-filter-btn').addEventListener('click', () => {
+          uiState.staffTableFilter = null;
+          renderStaffDashboard();
+        });
+
+        document.getElementById('print-qr-btn').addEventListener('click', () => {
+          document.body.classList.add('printing-qr');
+          document.body.classList.remove('printing-bill');
+          window.print();
+          setTimeout(() => document.body.classList.remove('printing-qr'), 400);
+        });
+
+        document.addEventListener('click', (e) => {
+          const billBtn = e.target.closest('[data-open-bill]');
+          if (billBtn) {
+            openBillModal(billBtn.dataset.openBill);
+            return;
+          }
+
+          const tableBtn = e.target.closest('[data-select-table]');
+          if (tableBtn && !uiState.isTableLockedByQR) {
+            uiState.selectedTable = Number(tableBtn.dataset.selectTable);
+            const tbl = getTable(uiState.selectedTable);
+            renderCustomerPortal();
+            showToast(`Selected Table ${tbl.id} (${tbl.name})`, 'orange');
+            return;
+          }
+
+          const catBtn = e.target.closest('[data-category]');
+          if (catBtn) {
+            uiState.selectedCategory = catBtn.dataset.category;
+            renderCategoryTabs();
+            renderCustomerMenu();
+            return;
+          }
+
+          const addBtn = e.target.closest('[data-cart-add]');
+          if (addBtn) {
+            const id = addBtn.dataset.cartAdd;
+            uiState.cart[id] = (uiState.cart[id] || 0) + 1;
+            renderCustomerMenu();
+            renderCustomerCart();
+            return;
+          }
+
+          const decBtn = e.target.closest('[data-cart-dec]');
+          if (decBtn) {
+            const id = decBtn.dataset.cartDec;
+            if (uiState.cart[id] > 1) {
+              uiState.cart[id]--;
+            } else {
+              delete uiState.cart[id];
+            }
+            renderCustomerMenu();
+            renderCustomerCart();
+            return;
+          }
+
+          if (e.target.closest('[data-open-review]')) {
+            openReviewModal();
+            return;
+          }
+
+          const starBtn = e.target.closest('[data-star-aspect]');
+          if (starBtn) {
+            uiState.reviewRatings[starBtn.dataset.starAspect] = Number(starBtn.dataset.starVal);
+            renderReviewStars();
+            return;
+          }
+
+          const staffTabBtn = e.target.closest('[data-staff-tab]');
+          if (staffTabBtn) {
+            switchStaffTab(staffTabBtn.dataset.staffTab);
+            return;
+          }
+
+          const staffTblBtn = e.target.closest('[data-staff-filter-table]');
+          if (staffTblBtn) {
+            const tId = Number(staffTblBtn.dataset.staffFilterTable);
+            uiState.staffTableFilter = uiState.staffTableFilter === tId ? null : tId;
+            renderStaffDashboard();
+            return;
+          }
+
+          const advBtn = e.target.closest('[data-advance-order]');
+          if (advBtn) {
+            const ordId = advBtn.dataset.advanceOrder;
+            const nextStatus = advBtn.dataset.nextStatus;
+            api('POST', `/api/owner/orders/${encodeURIComponent(ordId)}/status`, { status: nextStatus })
+              .then(() => showToast(`Order ${ordId} updated to ${nextStatus.toUpperCase()}`, 'emerald'))
+              .catch(err => showToast(err.message, 'red'));
+            return;
+          }
+
+          const toggleDishBtn = e.target.closest('[data-toggle-dish]');
+          if (toggleDishBtn) {
+            api('POST', `/api/owner/menu/${encodeURIComponent(toggleDishBtn.dataset.toggleDish)}/toggle`)
+              .catch(err => showToast(err.message, 'red'));
+            return;
+          }
+
+          const delDishBtn = e.target.closest('[data-delete-dish]');
+          if (delDishBtn) {
+            api('DELETE', `/api/owner/menu/${encodeURIComponent(delDishBtn.dataset.deleteDish)}`)
+              .then(() => showToast('Dish removed from menu.', 'orange'))
+              .catch(err => showToast(err.message, 'red'));
+            return;
+          }
+
+          const enBtn = e.target.closest('[data-table-enable]');
+          if (enBtn) {
+            const id = Number(enBtn.dataset.tableEnable);
+            const next = !enabledNow(id);
+            api('POST', `/api/owner/tables/${id}/enabled`, { enabled: next })
+              .then(() => showToast(`Table ${id}: customer ordering ${next ? 'ENABLED' : 'DISABLED'}`, next ? 'emerald' : 'orange'))
+              .catch(err => showToast(err.message, 'red'));
+            return;
+          }
+
+          const rotBtn = e.target.closest('[data-table-rotate]');
+          if (rotBtn) {
+            const id = Number(rotBtn.dataset.tableRotate);
+            if (!window.confirm(`Create a new secret key for Table ${id}? The old printed QR will stop working.`)) return;
+            api('POST', `/api/owner/tables/${id}/rotate-key`)
+              .then(() => showToast(`New QR key created for Table ${id}. Reprint its QR.`, 'emerald'))
+              .catch(err => showToast(err.message, 'red'));
+            return;
+          }
+
+          const simBtn = e.target.closest('[data-simulate-scan]');
+          if (simBtn) {
+            window.open(getTableQrUrl(Number(simBtn.dataset.simulateScan)), '_blank', 'noopener');
+            return;
+          }
+
+          const copyBtn = e.target.closest('[data-copy-qr]');
+          if (copyBtn) {
+            const tId = Number(copyBtn.dataset.copyQr);
+            const tbl = getTable(tId);
+            const url = getTableQrUrl(tId);
+            if (navigator.clipboard) navigator.clipboard.writeText(url).catch(() => {});
+            showToast(`Table ${tbl.id} (${tbl.name}) QR link copied!`, 'emerald');
+          }
+        });
+      }
+
+      // ---------------------------------------------------------------------
+      // 13. SAFE INITIALIZATION
+      // ---------------------------------------------------------------------
+      function initApp() {
+        try {
+          parseUrlParams();
+          bindEvents();
+          switchView(uiState.currentView);
+          updateSyncStatusBadge();
+          connectRealtime();
+        } catch (err) {
+          console.error('Initialization recovery:', err);
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
